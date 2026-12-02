@@ -77,7 +77,7 @@ The R crash course (`creigs_ta_2023/crash-course`) can become a **week 0 / setup
 - [x] Repo scaffold: Quarto site, `.Rproj`, `here`-based paths, `freeze: auto`
 - [x] Week 1 slides: `slides/01-pca/PCA_and_Ancestry.pptx` and `CHANGES.md`
 - [x] Week 1 explorer: `weeks/01-pca/index.qmd`, built on the `R/pca_plots.R` helpers
-- [x] Week 1 worksheet and solutions (solutions are `draft: true`)
+- [x] Week 1 worksheet and solutions (solutions are behind spoiler folds and linked only from the end of the worksheet)
 - [ ] Push to GitHub, enable Pages, then test the QR code and the worksheet's data URL
 - [ ] Check the slides by eye in Google Slides
 - [ ] `data-raw/` script to compute about 20 PCs from 1000 Genomes genotypes (needed for week 2)

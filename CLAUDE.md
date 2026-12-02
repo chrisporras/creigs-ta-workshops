@@ -13,7 +13,7 @@ The repo is a **Quarto website** published to GitHub Pages at `chrisporras.githu
 Each week has a folder `weeks/NN-topic/` containing:
 - `index.qmd`: the **explore page**. It sets `echo: false` and holds the story and interactive plots, so students need nothing installed.
 - `worksheet.qmd`: the coding assignment. It sets `eval: false` and contains `___` blanks for students to fill in. It reads data from `raw.githubusercontent.com/.../main/...`, so students never download data or call `setwd()`. That means data changes only reach students after they are pushed to `main`.
-- `solutions.qmd`: has `draft: true` until after the session. Remove that line to publish it.
+- `solutions.qmd`: published, but deliberately hard to stumble on. It isn't in the navbar. The only link is a collapsed "Finished?" callout at the end of the worksheet. The page opens with a spoiler warning, and each answer is in its own collapsed callout. Nothing is graded, so this relies on the honour system.
 - `data/`: small, student-safe data files.
 
 Other folders:

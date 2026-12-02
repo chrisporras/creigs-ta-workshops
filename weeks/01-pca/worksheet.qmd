@@ -111,3 +111,13 @@ centroids |> arrange(dist_weighted) |> head(5)
 
 **Bonus.** The same choice comes up in single-cell analysis: how many PCs do you keep before clustering
 or running UMAP? Bring your answer to next week's session.
+
+---
+
+::: {.callout-caution collapse="true"}
+## Finished? Check your answers
+Only open the solutions after you've had a real go at every question. Getting stuck and then working it out
+is where the learning happens. This isn't graded, so there's nothing to gain by peeking early.
+
+[→ Week 1 solutions](solutions.qmd)
+:::
