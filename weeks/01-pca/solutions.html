@@ -390,7 +390,7 @@ Spoilers ahead: try the worksheet first
 # ℹ 3 more variables: dist_3pc &lt;dbl&gt;, dist_2pc &lt;dbl&gt;, dist_weighted &lt;dbl&gt;</code></pre>
 </div>
 </div>
-<p><strong>Q3.</strong> Weighting by <span class="math inline">\(\sqrt{\text{variance explained}}\)</span> mostly undoes the scaling, so PC1 dominates and PC3 matters very little. The nearest populations become <strong>CLM</strong>, then <strong>PUR</strong>, then <strong>European</strong> populations (FIN, TSI, IBS). The South Asian groups drop out because they differ from the UNKNOWN mostly along PC3 and PC2. AMR stays the nearest super-population under every weighting, but the ranking <em>within</em> it changes.</p>
+<p><strong>Q3.</strong> Weighting by <span class="math inline">\(\sqrt{\text{variance explained}}\)</span> undoes the rescaling, up to a constant factor. That gives back the spread of the lecture’s <code>prcomp()</code> scores, where the variance of PC<em>k</em> is <span class="math inline">\(\lambda_k\)</span>. PC1 then dominates and PC3 matters very little. The nearest populations become <strong>CLM</strong>, then <strong>PUR</strong>, then <strong>European</strong> populations (FIN, TSI, IBS). The South Asian groups drop out because they differ from the UNKNOWN mostly along PC3 and PC2. AMR stays the nearest super-population under every weighting, but the ranking <em>within</em> it changes.</p>
 <p>There’s no single “right” weighting. Scaled PCs let a small but <em>informative</em> axis count. Unscaled PCs reflect total genetic distance, which is dominated by the largest axes of variation. The same trade-off shows up when you choose how many PCs to feed into clustering or UMAP in scRNA-seq.</p>
 </div>
 </div>

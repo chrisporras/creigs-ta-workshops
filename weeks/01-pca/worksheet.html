@@ -304,8 +304,8 @@ Get started
 </section>
 <section id="discussion-should-every-pc-count-equally" class="level2">
 <h2 class="anchored" data-anchor-id="discussion-should-every-pc-count-equally">5. Discussion: should every PC count equally?</h2>
-<p>Each PC here has been scaled to standard deviation 1, so in the distance above PC3 counts <em>as much as</em> PC1, even though PC1 explains about 10× more variance (look at <code>ve</code>).</p>
-<p><strong>Q3.</strong> Re-weight each PC by <span class="math inline">\(\sqrt{\text{variance explained}}\)</span> before computing the distance. Does the nearest population change? Which weighting do you think is “right” for ancestry inference, and why?</p>
+<p>In the lecture’s <code>prcomp()</code> output, the variance of PC<em>k</em>’s scores equals its eigenvalue <span class="math inline">\(\lambda_k\)</span>, so PC1 scores spread out much more than PC3 scores. The scores in this dataset were <strong>rescaled to standard deviation 1</strong>. As a result, PC3 counts <em>as much as</em> PC1 in the distance above, even though PC1 explains almost 9× more variance (look at <code>ve</code>).</p>
+<p><strong>Q3.</strong> Re-weight each PC by <span class="math inline">\(\sqrt{\text{variance explained}}\)</span> before computing the distance. This puts back the spread that <code>prcomp()</code> would give, up to a constant factor. Does the nearest population change? Which weighting do you think is “right” for ancestry inference, and why?</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(ve<span class="sc">$</span>variance_explained)   <span class="co"># weights for PC1, PC2, PC3</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
