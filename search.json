@@ -1,0 +1,114 @@
+[
+  {
+    "objectID": "weeks/01-pca/worksheet.html",
+    "href": "weeks/01-pca/worksheet.html",
+    "title": "Week 1 worksheet: put a number on your guess",
+    "section": "",
+    "text": "Get started\n\n\n\n\nDo the explore page first.\nDownload this worksheet (right-click → Save link as…) and open it in RStudio.\nRun the chunks in order, filling in each ___. You’ll need tidyverse installed (see Setup).\nOn the explore page you guessed the UNKNOWN’s ancestry by eye. In this worksheet you’ll measure it instead: find the population whose average position in PC space is closest to the UNKNOWN."
+  },
+  {
+    "objectID": "weeks/01-pca/worksheet.html#load-the-data",
+    "href": "weeks/01-pca/worksheet.html#load-the-data",
+    "title": "Week 1 worksheet: put a number on your guess",
+    "section": "0. Load the data",
+    "text": "0. Load the data\nThe data loads straight from the course website, so you don’t need to download files or set a working directory.\n\nlibrary(tidyverse)\n\nurl &lt;- \"https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/01-pca/data/\"\npcs &lt;- read_csv(paste0(url, \"pca_1kg.csv\"))\nve  &lt;- read_csv(paste0(url, \"variance_explained.csv\"))\n\nglimpse(pcs)\nve\n\nEach row is one person. PC1–PC3 are their principal component scores, and ve gives the fraction of genetic variance each PC explains."
+  },
+  {
+    "objectID": "weeks/01-pca/worksheet.html#plot-it-yourself",
+    "href": "weeks/01-pca/worksheet.html#plot-it-yourself",
+    "title": "Week 1 worksheet: put a number on your guess",
+    "section": "1. Plot it yourself",
+    "text": "1. Plot it yourself\nMake a PC1 vs. PC2 scatter plot coloured by Super_Population. Then draw the UNKNOWN on top as a big black point.\n\nunknown &lt;- filter(pcs, Super_Population == \"UNKNOWN\")\n\nggplot(pcs, aes(x = ___, y = ___, colour = ___)) +\n  geom_point(alpha = 0.3) +\n  geom_point(data = unknown, colour = \"black\", size = 5, shape = 18) +\n  theme_minimal()"
+  },
+  {
+    "objectID": "weeks/01-pca/worksheet.html#find-each-populations-centre",
+    "href": "weeks/01-pca/worksheet.html#find-each-populations-centre",
+    "title": "Week 1 worksheet: put a number on your guess",
+    "section": "2. Find each population’s centre",
+    "text": "2. Find each population’s centre\nFor each Population, compute the mean of PC1, PC2 and PC3. This is the population’s centroid. Leave the UNKNOWN out.\n\ncentroids &lt;- pcs |&gt;\n  filter(Super_Population != \"UNKNOWN\") |&gt;\n  group_by(Super_Population, Population, Population_Description) |&gt;\n  summarise(PC1 = mean(PC1), PC2 = ___, PC3 = ___, .groups = \"drop\")\n\ncentroids"
+  },
+  {
+    "objectID": "weeks/01-pca/worksheet.html#distance-from-the-unknown-to-every-centroid",
+    "href": "weeks/01-pca/worksheet.html#distance-from-the-unknown-to-every-centroid",
+    "title": "Week 1 worksheet: put a number on your guess",
+    "section": "3. Distance from the UNKNOWN to every centroid",
+    "text": "3. Distance from the UNKNOWN to every centroid\nThe Euclidean distance in 3 dimensions is \\(\\sqrt{(PC1 - u_1)^2 + (PC2 - u_2)^2 + (PC3 - u_3)^2}\\), where \\(u\\) is the UNKNOWN’s position.\n\ncentroids &lt;- centroids |&gt;\n  mutate(dist_3pc = sqrt((PC1 - unknown$PC1)^2 + (PC2 - unknown$PC2)^2 + ___))\n\ncentroids |&gt; arrange(dist_3pc) |&gt; head(5)\n\nQ1. Which population is closest? Does it match your guess from the explore page?"
+  },
+  {
+    "objectID": "weeks/01-pca/worksheet.html#what-if-we-only-had-2-pcs",
+    "href": "weeks/01-pca/worksheet.html#what-if-we-only-had-2-pcs",
+    "title": "Week 1 worksheet: put a number on your guess",
+    "section": "4. What if we only had 2 PCs?",
+    "text": "4. What if we only had 2 PCs?\nRepeat step 3 with only PC1 and PC2, and save the result as dist_2pc.\n\ncentroids &lt;- centroids |&gt;\n  mutate(dist_2pc = ___)\n\ncentroids |&gt; arrange(dist_2pc) |&gt; head(5)\n\nQ2. Which populations are now the closest? Use the 3D plot on the explore page to explain why the answer changes."
+  },
+  {
+    "objectID": "weeks/01-pca/worksheet.html#discussion-should-every-pc-count-equally",
+    "href": "weeks/01-pca/worksheet.html#discussion-should-every-pc-count-equally",
+    "title": "Week 1 worksheet: put a number on your guess",
+    "section": "5. Discussion: should every PC count equally?",
+    "text": "5. Discussion: should every PC count equally?\nEach PC here has been scaled to standard deviation 1, so in the distance above PC3 counts as much as PC1, even though PC1 explains about 10× more variance (look at ve).\nQ3. Re-weight each PC by \\(\\sqrt{\\text{variance explained}}\\) before computing the distance. Does the nearest population change? Which weighting do you think is “right” for ancestry inference, and why?\n\nw &lt;- sqrt(ve$variance_explained)   # weights for PC1, PC2, PC3\n\ncentroids &lt;- centroids |&gt;\n  mutate(dist_weighted = sqrt(w[1]^2 * (PC1 - unknown$PC1)^2 + ___ + ___))\n\ncentroids |&gt; arrange(dist_weighted) |&gt; head(5)\n\nBonus. The same choice comes up in single-cell analysis: how many PCs do you keep before clustering or running UMAP? Bring your answer to next week’s session.\n\n\n\n\n\n\n\nFinished? Check your answers\n\n\n\n\n\nOnly open the solutions after you’ve had a real go at every question. Getting stuck and then working it out is where the learning happens. This isn’t graded, so there’s nothing to gain by peeking early.\n→ Week 1 solutions"
+  },
+  {
+    "objectID": "weeks/01-pca/index.html",
+    "href": "weeks/01-pca/index.html",
+    "title": "PCA & ancestry: who is the unknown?",
+    "section": "",
+    "text": "In 1996 a 9,000-year-old skeleton turned up near Kennewick, Washington. For nearly 20 years people argued over who he was related to, mostly based on the shape of his skull. Then, in 2015, ancient DNA settled the question. A key step was a principal component analysis (PCA): researchers placed his genome on a map built from modern reference genomes.\nOn this page you’ll do the same thing with a reference panel of 2,504 people from the 1000 Genomes Project. One of them is hidden from you and marked as the UNKNOWN (black diamond). Your job is to work out which group they are most similar to."
+  },
+  {
+    "objectID": "weeks/01-pca/index.html#step-1-the-first-two-principal-components",
+    "href": "weeks/01-pca/index.html#step-1-the-first-two-principal-components",
+    "title": "PCA & ancestry: who is the unknown?",
+    "section": "Step 1: The first two principal components",
+    "text": "Step 1: The first two principal components\nEach dot is one person. People with similar genomes end up close together. The axis labels show how much of the total genetic variation each PC captures. These numbers are small because human genomes are over 99.9% identical.\n\n\n\n\n\n\nMake a first guess. Which super-population is the UNKNOWN closest to here? Is there more than one plausible answer?"
+  },
+  {
+    "objectID": "weeks/01-pca/index.html#step-2-add-a-third-dimension",
+    "href": "weeks/01-pca/index.html#step-2-add-a-third-dimension",
+    "title": "PCA & ancestry: who is the unknown?",
+    "section": "Step 2: Add a third dimension",
+    "text": "Step 2: Add a third dimension\nTwo PCs can hide structure. Groups that overlap in PC1 × PC2 can separate along PC3. Rotate the plot, or press the PC1 × PC3 and PC2 × PC3 buttons.\n\n\n\n\n\n\nUpdate your guess. Did adding PC3 change your answer?\n\n\n\n\n\n\nReveal the answer (click after you’ve guessed)\n\n\n\n\n\nThe UNKNOWN is from AMR (Admixed American). In fact it’s a person from the PUR (Puerto Rican in Puerto Rico) population.\nIn PC1 × PC2 alone, it sits close to some South Asian populations. PC3 is what pulls it away from them. It also sits between clusters rather than inside one. That’s typical of admixed ancestry: people with ancestors from several source populations fall between those populations in PC space."
+  },
+  {
+    "objectID": "weeks/01-pca/index.html#step-3-from-super-population-to-population",
+    "href": "weeks/01-pca/index.html#step-3-from-super-population-to-population",
+    "title": "PCA & ancestry: who is the unknown?",
+    "section": "Step 3: From super-population to population",
+    "text": "Step 3: From super-population to population\nChoose a super-population from the dropdown to colour its individual populations. Everyone else turns grey. Which populations does the UNKNOWN sit closest to?"
+  },
+  {
+    "objectID": "weeks/01-pca/index.html#discuss",
+    "href": "weeks/01-pca/index.html#discuss",
+    "title": "PCA & ancestry: who is the unknown?",
+    "section": "Discuss",
+    "text": "Discuss\n\nIn the 1000 Genomes data there are 661 African individuals but only 347 Admixed American ones. How might sample sizes like these shape the PCs? (Elhaik 2022 argues that PCA results in population genetics can be steered this way.)\nKennewick Man lived about 9,000 years ago, but every reference genome here is modern. What can and can’t a PCA tell us about how he relates to present-day people?\nAncestry ≠ race. The labels above describe where people were sampled. They are not biological categories.\nThis week’s lecture runs PCA on cells instead of people. What do you think PC1 would capture in a single-cell RNA-seq dataset?"
+  },
+  {
+    "objectID": "weeks/01-pca/index.html#try-it-in-r",
+    "href": "weeks/01-pca/index.html#try-it-in-r",
+    "title": "PCA & ancestry: who is the unknown?",
+    "section": "Try it in R",
+    "text": "Try it in R\nThe coding worksheet asks you to put numbers on your guess. You’ll compute the distance from the UNKNOWN to every population, then see how the answer changes with 2 vs. 3 PCs.\n\n\nWhere this data comes from\n\nPC scores for 1000 Genomes phase 3 individuals were computed in 2023 for the CREiGS short course. Each PC is scaled to standard deviation 1. Population labels come from the 1000 Genomes population list. Ancient-DNA study: Rasmussen et al. 2015, Nature 523:455–458."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "CREiGS TA Workshops",
+    "section": "",
+    "text": "Weekly TA sessions for the CREiGS online course. Each session is a place to bring your questions about that week’s lectures. We also go beyond them, with new applications, discussion, and an optional coding assignment.\nEach week has:\n\nAn explore page. Interactive figures that run in your browser, with nothing to install.\nA worksheet. An optional R coding assignment. See Setup to get R ready.\n\n\n\n\nWeeks\nLecture topic\nTA session\n\n\n\n\n1–2\nDimensionality reduction (PCA, UMAP)\nPCA & ancestry: the Kennewick Man story\n\n\n3–5\nKNN graphs, clustering, integration\ncoming soon\n\n\n6–8\nStatistics in scRNA-seq\ncoming soon\n\n\n9–11\nPublic single-cell data & careers\ncoming soon"
+  },
+  {
+    "objectID": "setup.html",
+    "href": "setup.html",
+    "title": "Setup",
+    "section": "",
+    "text": "You only need this for the worksheets. The explore pages work in any web browser.\n\nInstall R and RStudio Desktop.\nIn the RStudio console, run:\n\ninstall.packages(c(\"tidyverse\", \"plotly\"))\n\nDownload the week’s worksheet (link on its page), open it in RStudio, and run the chunks from top to bottom. The worksheets read their data straight from the web, so you don’t need to download data files or fix any paths."
+  },
+  {
+    "objectID": "weeks/01-pca/solutions.html",
+    "href": "weeks/01-pca/solutions.html",
+    "title": "Week 1 worksheet: solutions",
+    "section": "",
+    "text": "Spoilers ahead: try the worksheet first\n\n\n\nThis isn’t graded. The point is the reasoning you do along the way. Work through the worksheet yourself, or at least have a go at each question, before opening the answers below. Each answer is folded, so you can check one step at a time.\n\n\n\nlibrary(tidyverse)\npcs &lt;- read_csv(here::here(\"weeks/01-pca/data/pca_1kg.csv\"), show_col_types = FALSE)\nve  &lt;- read_csv(here::here(\"weeks/01-pca/data/variance_explained.csv\"), show_col_types = FALSE)\nunknown &lt;- filter(pcs, Super_Population == \"UNKNOWN\")\n\n\n\n\n\n\n\n1. Plot it yourself\n\n\n\n\n\n\nggplot(pcs, aes(x = PC1, y = PC2, colour = Super_Population)) +\n  geom_point(alpha = 0.3) +\n  geom_point(data = unknown, colour = \"black\", size = 5, shape = 18) +\n  theme_minimal()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2. Population centroids\n\n\n\n\n\n\ncentroids &lt;- pcs |&gt;\n  filter(Super_Population != \"UNKNOWN\") |&gt;\n  group_by(Super_Population, Population, Population_Description) |&gt;\n  summarise(PC1 = mean(PC1), PC2 = mean(PC2), PC3 = mean(PC3), .groups = \"drop\")\ncentroids\n\n# A tibble: 26 × 6\n   Super_Population Population Population_Description       PC1     PC2      PC3\n   &lt;chr&gt;            &lt;chr&gt;      &lt;chr&gt;                      &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;\n 1 AFR              ACB        African Caribbean in Bar… -1.47   0.0190 -0.0445 \n 2 AFR              ASW        African Ancestry in Sout… -1.11  -0.114  -0.223  \n 3 AFR              ESN        Esan in Nigeria           -1.77   0.205  -0.00577\n 4 AFR              GWD        Gambian in Western Divis… -1.68   0.155  -0.0166 \n 5 AFR              LWK        Luhya in Webuye, Kenya    -1.62   0.121   0.0135 \n 6 AFR              MSL        Mende in Sierra Leone     -1.75   0.200  -0.0204 \n 7 AFR              YRI        Yoruba in Ibadan, Nigeria -1.77   0.172  -0.0188 \n 8 AMR              CLM        Colombian in Medellin, C…  0.396 -0.625  -1.23   \n 9 AMR              MXL        Mexican Ancestry in Los …  0.578 -0.207  -1.92   \n10 AMR              PEL        Peruvian in Lima, Peru     0.704  0.120  -3.11   \n# ℹ 16 more rows\n\n\n\n\n\n\n\n\n\n\n\n3. Distance using 3 PCs (Q1)\n\n\n\n\n\n\ncentroids &lt;- centroids |&gt;\n  mutate(dist_3pc = sqrt((PC1 - unknown$PC1)^2 + (PC2 - unknown$PC2)^2 + (PC3 - unknown$PC3)^2))\ncentroids |&gt; arrange(dist_3pc) |&gt; head(5)\n\n# A tibble: 5 × 7\n  Super_Population Population Population_Description           PC1    PC2    PC3\n  &lt;chr&gt;            &lt;chr&gt;      &lt;chr&gt;                          &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;\n1 AMR              PUR        Puerto Rican in Puerto Rico    0.219 -0.780 -0.610\n2 AMR              CLM        Colombian in Medellin, Colomb… 0.396 -0.625 -1.23 \n3 EUR              FIN        Finnish in Finland             0.615 -1.05  -0.190\n4 EUR              CEU        Utah residents with Northern … 0.563 -1.29  -0.274\n5 EUR              IBS        Iberian populations in Spain   0.516 -1.27  -0.207\n# ℹ 1 more variable: dist_3pc &lt;dbl&gt;\n\n\nQ1. The closest population is PUR (Puerto Rican), followed closely by CLM (Colombian). This is the right answer: the UNKNOWN is a PUR individual.\n\n\n\n\n\n\n\n\n\n4. Distance using only 2 PCs (Q2)\n\n\n\n\n\n\ncentroids &lt;- centroids |&gt;\n  mutate(dist_2pc = sqrt((PC1 - unknown$PC1)^2 + (PC2 - unknown$PC2)^2))\ncentroids |&gt; arrange(dist_2pc) |&gt; head(5)\n\n# A tibble: 5 × 8\n  Super_Population Population Population_Description           PC1    PC2    PC3\n  &lt;chr&gt;            &lt;chr&gt;      &lt;chr&gt;                          &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;\n1 AMR              CLM        Colombian in Medellin, Colomb… 0.396 -0.625 -1.23 \n2 SAS              GIH        Gujarati Indian in Houston,TX  0.540 -0.478  1.25 \n3 SAS              PJL        Punjabi in Lahore,Pakistan     0.538 -0.470  1.15 \n4 AMR              PUR        Puerto Rican in Puerto Rico    0.219 -0.780 -0.610\n5 SAS              ITU        Indian Telugu in the UK        0.531 -0.307  1.42 \n# ℹ 2 more variables: dist_3pc &lt;dbl&gt;, dist_2pc &lt;dbl&gt;\n\n\nQ2. With only PC1–2, the closest are CLM and then GIH/PJL (South Asian). AMR and SAS overlap in PC1 × PC2, and only PC3 separates them. Dropping a PC throws away the axis that told these groups apart.\n\n\n\n\n\n\n\n\n\n5. Weighting the PCs (Q3)\n\n\n\n\n\n\nw &lt;- sqrt(ve$variance_explained)\ncentroids &lt;- centroids |&gt;\n  mutate(dist_weighted = sqrt(w[1]^2 * (PC1 - unknown$PC1)^2 + w[2]^2 * (PC2 - unknown$PC2)^2 +\n                              w[3]^2 * (PC3 - unknown$PC3)^2))\ncentroids |&gt; arrange(dist_weighted) |&gt; head(5)\n\n# A tibble: 5 × 9\n  Super_Population Population Population_Description          PC1    PC2     PC3\n  &lt;chr&gt;            &lt;chr&gt;      &lt;chr&gt;                         &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;\n1 AMR              CLM        Colombian in Medellin, Colom… 0.396 -0.625 -1.23  \n2 AMR              PUR        Puerto Rican in Puerto Rico   0.219 -0.780 -0.610 \n3 EUR              FIN        Finnish in Finland            0.615 -1.05  -0.190 \n4 EUR              TSI        Toscani in Italy              0.512 -1.21  -0.0767\n5 EUR              IBS        Iberian populations in Spain  0.516 -1.27  -0.207 \n# ℹ 3 more variables: dist_3pc &lt;dbl&gt;, dist_2pc &lt;dbl&gt;, dist_weighted &lt;dbl&gt;\n\n\nQ3. Weighting by \\(\\sqrt{\\text{variance explained}}\\) mostly undoes the scaling, so PC1 dominates and PC3 matters very little. The nearest populations become CLM, then PUR, then European populations (FIN, TSI, IBS). The South Asian groups drop out because they differ from the UNKNOWN mostly along PC3 and PC2. AMR stays the nearest super-population under every weighting, but the ranking within it changes.\nThere’s no single “right” weighting. Scaled PCs let a small but informative axis count. Unscaled PCs reflect total genetic distance, which is dominated by the largest axes of variation. The same trade-off shows up when you choose how many PCs to feed into clustering or UMAP in scRNA-seq."
+  }
+]
