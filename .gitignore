@@ -5,3 +5,6 @@
 .RData
 *_cache/
 .DS_Store
+
+# local-only notes comparing TA material with faculty lectures (not for the public repo)
+LECTURE_ALIGNMENT.md

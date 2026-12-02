@@ -44,6 +44,14 @@ of the total genetic variation each PC captures. These numbers are small because
 plot_pca_2d(dat, "PC1", "PC2")
 ```
 
+::: {.callout-note collapse="true"}
+## Why do the axes look equally spread out? (Connects to the lecture)
+In the lecture, the variance of each PC's scores equals its eigenvalue $\lambda_k$. With `prcomp()`, the
+PC1 scores in `pca$x` would spread out the most, and later PCs less and less. The scores on this page
+have been **rescaled to standard deviation 1**, so every axis looks about equally wide, even though PC1
+explains almost 9× more variance than PC3. The axis labels still show the true variance explained.
+:::
+
 **Make a first guess.** Which super-population is the UNKNOWN closest to here? Is there more than one
 plausible answer?
 
@@ -87,8 +95,10 @@ plot_pca_drilldown(dat, start = "EUR")
   a PCA tell us about how he relates to present-day people?
 - **Ancestry ≠ race.** The labels above describe where people were *sampled*. They are not biological
   categories.
-- This week's lecture runs PCA on **cells** instead of people. What do you think PC1 would capture in a
-  single-cell RNA-seq dataset?
+- In the lecture's expression example, PC1 tracked condition and PC2 tracked the cell-cycle score. Looking
+  at the plots above, what does each of PC1, PC2 and PC3 separate here?
+- In the lecture, **loadings** were gene weights. Here they would be SNP weights. Which SNPs would weigh
+  most on PC1? (Hint: think about how allele frequencies differ between the groups PC1 pulls apart.)
 
 ## Try it in R
 

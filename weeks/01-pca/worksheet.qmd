@@ -94,11 +94,13 @@ answer changes.
 
 ## 5. Discussion: should every PC count equally?
 
-Each PC here has been scaled to standard deviation 1, so in the distance above PC3 counts *as much as*
-PC1, even though PC1 explains about 10× more variance (look at `ve`).
+In the lecture's `prcomp()` output, the variance of PC*k*'s scores equals its eigenvalue $\lambda_k$, so
+PC1 scores spread out much more than PC3 scores. The scores in this dataset were **rescaled to standard
+deviation 1**. As a result, PC3 counts *as much as* PC1 in the distance above, even though PC1 explains
+almost 9× more variance (look at `ve`).
 
-**Q3.** Re-weight each PC by $\sqrt{\text{variance explained}}$ before computing the distance. Does the
-nearest population change? Which weighting do you think is "right" for ancestry inference, and why?
+**Q3.** Re-weight each PC by $\sqrt{\text{variance explained}}$ before computing the distance. This puts
+back the spread that `prcomp()` would give, up to a constant factor. Does the nearest population change? Which weighting do you think is "right" for ancestry inference, and why?
 
 ```{r}
 w <- sqrt(ve$variance_explained)   # weights for PC1, PC2, PC3

@@ -72,8 +72,9 @@ centroids <- centroids |>
 centroids |> arrange(dist_weighted) |> head(5)
 ```
 
-**Q3.** Weighting by $\sqrt{\text{variance explained}}$ mostly undoes the scaling, so PC1 dominates and PC3
-matters very little. The nearest populations become **CLM**, then **PUR**, then **European** populations
+**Q3.** Weighting by $\sqrt{\text{variance explained}}$ undoes the rescaling, up to a constant factor. That
+gives back the spread of the lecture's `prcomp()` scores, where the variance of PC*k* is $\lambda_k$. PC1
+then dominates and PC3 matters very little. The nearest populations become **CLM**, then **PUR**, then **European** populations
 (FIN, TSI, IBS). The South Asian groups drop out because they differ from the UNKNOWN mostly along PC3 and
 PC2. AMR stays the nearest super-population under every weighting, but the ranking *within* it changes.
 
