@@ -1,0 +1,57 @@
+---
+title: "Week 1 worksheet: solutions"
+draft: true   # remove this line after the session to publish the solutions
+---
+
+```{r}
+library(tidyverse)
+pcs <- read_csv(here::here("weeks/01-pca/data/pca_1kg.csv"), show_col_types = FALSE)
+ve  <- read_csv(here::here("weeks/01-pca/data/variance_explained.csv"), show_col_types = FALSE)
+unknown <- filter(pcs, Super_Population == "UNKNOWN")
+```
+
+## 1. Plot
+
+```{r}
+ggplot(pcs, aes(x = PC1, y = PC2, colour = Super_Population)) +
+  geom_point(alpha = 0.3) +
+  geom_point(data = unknown, colour = "black", size = 5, shape = 18) +
+  theme_minimal()
+```
+
+## 2–5. Centroids and distances
+
+```{r}
+w <- sqrt(ve$variance_explained)
+
+centroids <- pcs |>
+  filter(Super_Population != "UNKNOWN") |>
+  group_by(Super_Population, Population, Population_Description) |>
+  summarise(across(PC1:PC3, mean), .groups = "drop") |>
+  mutate(
+    dist_3pc = sqrt((PC1 - unknown$PC1)^2 + (PC2 - unknown$PC2)^2 + (PC3 - unknown$PC3)^2),
+    dist_2pc = sqrt((PC1 - unknown$PC1)^2 + (PC2 - unknown$PC2)^2),
+    dist_weighted = sqrt(w[1]^2 * (PC1 - unknown$PC1)^2 + w[2]^2 * (PC2 - unknown$PC2)^2 +
+                         w[3]^2 * (PC3 - unknown$PC3)^2)
+  )
+
+centroids |> arrange(dist_3pc) |> head(5)
+centroids |> arrange(dist_2pc) |> head(5)
+centroids |> arrange(dist_weighted) |> head(5)
+```
+
+**Q1.** With 3 PCs the closest population is **PUR** (Puerto Rican), followed closely by **CLM**
+(Colombian). This matches the answer: the UNKNOWN is a PUR individual.
+
+**Q2.** With only PC1–2 the closest are still **CLM** and then **GIH/PJL** (South Asian). AMR and SAS
+overlap in PC1 × PC2, and only PC3 separates them. Dropping a PC throws away the axis that told these
+groups apart.
+
+**Q3.** Weighting by $\sqrt{\text{variance explained}}$ mostly undoes the scaling, so PC1 dominates and PC3
+matters very little. The nearest populations become **CLM**, then **PUR**, then **European** populations
+(FIN, TSI, IBS). The South Asian groups drop out because they differ from the UNKNOWN mostly along PC3 and
+PC2. AMR stays the nearest super-population under every weighting, but the ranking *within* it changes.
+
+There's no single "right" weighting. Scaled PCs let a small but *informative* axis count. Unscaled PCs
+reflect total genetic distance, which is dominated by the largest axes of variation. The same trade-off
+shows up when you choose how many PCs to feed into clustering or UMAP in scRNA-seq.

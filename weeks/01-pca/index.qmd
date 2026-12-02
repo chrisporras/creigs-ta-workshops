@@ -1,0 +1,103 @@
+---
+title: "PCA & ancestry: who is the unknown?"
+subtitle: "Weeks 1–2 · TA session activity"
+execute:
+  echo: false
+---
+
+```{r setup}
+source(here::here("R/pca_plots.R"))
+dat <- load_pca_data()
+```
+
+In 1996 a 9,000-year-old skeleton turned up near Kennewick, Washington. For nearly 20 years people argued
+over who he was related to, mostly based on the shape of his skull. Then, in 2015, ancient DNA settled the
+question. A key step was a **principal component analysis (PCA)**: researchers placed his genome on a map
+built from modern reference genomes.
+
+On this page you'll do the same thing with a reference panel of **2,504 people from the
+[1000 Genomes Project](https://www.internationalgenome.org/)**. One of them is hidden from you and marked
+as the **UNKNOWN** (black diamond). Your job is to work out which group they are most similar to.
+
+::: {.callout-note}
+## The UNKNOWN is a stand-in
+The UNKNOWN is an example individual from 1000 Genomes, not Kennewick Man's genome. The reasoning is
+the same as in the real study.
+:::
+
+::: {.callout-tip}
+## How to use these plots
+- **Hover** over any point to see who it is.
+- **Highlight** one group at a time with the dropdown menu at the top left.
+- **Zoom** by scrolling or dragging a box. **Double-click** to reset.
+- **Click** a name in the legend to hide that group. **Double-click** a name to show only that group.
+- On the 3D plots, **drag** to rotate, or use the view buttons at the top right.
+:::
+
+## Step 1: The first two principal components
+
+Each dot is one person. People with similar genomes end up close together. The axis labels show how much
+of the total genetic variation each PC captures. These numbers are small because human genomes are
+[over 99.9% identical](https://www.genome.gov/about-genomics/fact-sheets/Genetics-vs-Genomics).
+
+```{r pc12}
+plot_pca_2d(dat, "PC1", "PC2")
+```
+
+**Make a first guess.** Which super-population is the UNKNOWN closest to here? Is there more than one
+plausible answer?
+
+## Step 2: Add a third dimension
+
+Two PCs can hide structure. Groups that overlap in PC1 × PC2 can separate along PC3. Rotate the plot, or
+press the **PC1 × PC3** and **PC2 × PC3** buttons.
+
+```{r pc123}
+plot_pca_3d(dat)
+```
+
+**Update your guess.** Did adding PC3 change your answer?
+
+::: {.callout-important collapse="true"}
+## Reveal the answer (click after you've guessed)
+The UNKNOWN is from **AMR (Admixed American)**. In fact it's a person from the **PUR (Puerto Rican in
+Puerto Rico)** population.
+
+In PC1 × PC2 alone, it sits close to some **South Asian** populations. **PC3** is what pulls it away from
+them. It also sits *between* clusters rather than inside one. That's typical of admixed ancestry: people
+with ancestors from several source populations fall between those populations in PC space.
+:::
+
+## Step 3: From super-population to population
+
+Choose a super-population from the dropdown to colour its individual populations. Everyone else turns
+grey. Which populations does the UNKNOWN sit closest to?
+
+```{r drilldown}
+plot_pca_drilldown(dat, start = "EUR")
+```
+
+## Discuss
+
+- In the 1000 Genomes data there are 661 African individuals but only 347 Admixed American ones. How might
+  sample sizes like these shape the PCs?
+  ([Elhaik 2022](https://doi.org/10.1038/s41598-022-14395-4) argues that PCA results in population genetics
+  can be steered this way.)
+- Kennewick Man lived about 9,000 years ago, but every reference genome here is modern. What can and can't
+  a PCA tell us about how he relates to present-day people?
+- **Ancestry ≠ race.** The labels above describe where people were *sampled*. They are not biological
+  categories.
+- This week's lecture runs PCA on **cells** instead of people. What do you think PC1 would capture in a
+  single-cell RNA-seq dataset?
+
+## Try it in R
+
+The [coding worksheet](worksheet.qmd) asks you to put numbers on your guess. You'll compute the distance
+from the UNKNOWN to every population, then see how the answer changes with 2 vs. 3 PCs.
+
+<details><summary>Where this data comes from</summary>
+PC scores for 1000 Genomes phase 3 individuals were computed in 2023 for the CREiGS short course. Each PC
+is scaled to standard deviation 1. Population labels come from the 1000 Genomes
+<a href="https://www.internationalgenome.org/data-portal/population">population list</a>. Ancient-DNA study:
+Rasmussen et al. 2015, <a href="https://doi.org/10.1038/nature14625"><i>Nature</i> 523:455–458</a>.
+</details>

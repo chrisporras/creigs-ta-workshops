@@ -1,0 +1,7 @@
+/_site/
+/.quarto/
+.Rproj.user/
+.Rhistory
+.RData
+*_cache/
+.DS_Store

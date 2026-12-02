@@ -1,0 +1,113 @@
+---
+title: "Week 1 worksheet: put a number on your guess"
+subtitle: "Optional coding assignment · PCA & ancestry"
+execute:
+  eval: false
+---
+
+::: {.callout-tip}
+## Get started
+1. Do the [explore page](index.qmd) first.
+2. [Download this worksheet](https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/01-pca/worksheet.qmd)
+   (right-click → *Save link as…*) and open it in RStudio.
+3. Run the chunks in order, filling in each `___`. You'll need `tidyverse` installed (see [Setup](../../setup.qmd)).
+:::
+
+On the explore page you guessed the UNKNOWN's ancestry by eye. In this worksheet you'll measure it
+instead: find the population whose *average position* in PC space is closest to the UNKNOWN.
+
+## 0. Load the data
+
+The data loads straight from the course website, so you don't need to download files or set a working
+directory.
+
+```{r}
+library(tidyverse)
+
+url <- "https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/01-pca/data/"
+pcs <- read_csv(paste0(url, "pca_1kg.csv"))
+ve  <- read_csv(paste0(url, "variance_explained.csv"))
+
+glimpse(pcs)
+ve
+```
+
+Each row is one person. `PC1`–`PC3` are their principal component scores, and `ve` gives the fraction of
+genetic variance each PC explains.
+
+## 1. Plot it yourself
+
+Make a PC1 vs. PC2 scatter plot coloured by `Super_Population`. Then draw the UNKNOWN on top as a big black
+point.
+
+```{r}
+unknown <- filter(pcs, Super_Population == "UNKNOWN")
+
+ggplot(pcs, aes(x = ___, y = ___, colour = ___)) +
+  geom_point(alpha = 0.3) +
+  geom_point(data = unknown, colour = "black", size = 5, shape = 18) +
+  theme_minimal()
+```
+
+## 2. Find each population's centre
+
+For each `Population`, compute the **mean** of PC1, PC2 and PC3. This is the population's *centroid*.
+Leave the UNKNOWN out.
+
+```{r}
+centroids <- pcs |>
+  filter(Super_Population != "UNKNOWN") |>
+  group_by(Super_Population, Population, Population_Description) |>
+  summarise(PC1 = mean(PC1), PC2 = ___, PC3 = ___, .groups = "drop")
+
+centroids
+```
+
+## 3. Distance from the UNKNOWN to every centroid
+
+The Euclidean distance in 3 dimensions is
+$\sqrt{(PC1 - u_1)^2 + (PC2 - u_2)^2 + (PC3 - u_3)^2}$,
+where $u$ is the UNKNOWN's position.
+
+```{r}
+centroids <- centroids |>
+  mutate(dist_3pc = sqrt((PC1 - unknown$PC1)^2 + (PC2 - unknown$PC2)^2 + ___))
+
+centroids |> arrange(dist_3pc) |> head(5)
+```
+
+**Q1.** Which population is closest? Does it match your guess from the explore page?
+
+## 4. What if we only had 2 PCs?
+
+Repeat step 3 with **only PC1 and PC2**, and save the result as `dist_2pc`.
+
+```{r}
+centroids <- centroids |>
+  mutate(dist_2pc = ___)
+
+centroids |> arrange(dist_2pc) |> head(5)
+```
+
+**Q2.** Which populations are now the closest? Use the 3D plot on the explore page to explain why the
+answer changes.
+
+## 5. Discussion: should every PC count equally?
+
+Each PC here has been scaled to standard deviation 1, so in the distance above PC3 counts *as much as*
+PC1, even though PC1 explains about 10× more variance (look at `ve`).
+
+**Q3.** Re-weight each PC by $\sqrt{\text{variance explained}}$ before computing the distance. Does the
+nearest population change? Which weighting do you think is "right" for ancestry inference, and why?
+
+```{r}
+w <- sqrt(ve$variance_explained)   # weights for PC1, PC2, PC3
+
+centroids <- centroids |>
+  mutate(dist_weighted = sqrt(w[1]^2 * (PC1 - unknown$PC1)^2 + ___ + ___))
+
+centroids |> arrange(dist_weighted) |> head(5)
+```
+
+**Bonus.** The same choice comes up in single-cell analysis: how many PCs do you keep before clustering
+or running UMAP? Bring your answer to next week's session.

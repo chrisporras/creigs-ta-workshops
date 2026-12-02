@@ -1,0 +1,19 @@
+---
+title: "CREiGS TA Workshops"
+toc: false
+---
+
+Weekly TA sessions for the CREiGS online course. Each session is a place to bring your questions about that
+week's lectures. We also go beyond them, with new applications, discussion, and an optional coding assignment.
+
+Each week has:
+
+- **An explore page.** Interactive figures that run in your browser, with nothing to install.
+- **A worksheet.** An optional R coding assignment. See [Setup](setup.qmd) to get R ready.
+
+| Weeks | Lecture topic | TA session |
+|---|---|---|
+| 1–2 | Dimensionality reduction (PCA, UMAP) | [PCA & ancestry: the Kennewick Man story](weeks/01-pca/index.qmd) |
+| 3–5 | KNN graphs, clustering, integration | *coming soon* |
+| 6–8 | Statistics in scRNA-seq | *coming soon* |
+| 9–11 | Public single-cell data & careers | *coming soon* |

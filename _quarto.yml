@@ -1,0 +1,33 @@
+project:
+  type: website
+  output-dir: _site
+  render:            # slides/ and data-raw/ are not part of the website
+    - index.qmd
+    - setup.qmd
+    - weeks/**/*.qmd
+
+website:
+  title: "CREiGS TA Workshops"
+  repo-url: https://github.com/chrisporras/creigs-ta-workshops
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: setup.qmd
+        text: Setup
+      - text: "Weeks 1–2: PCA & UMAP"
+        menu:
+          - href: weeks/01-pca/index.qmd
+            text: "Week 1: PCA & ancestry explorer"
+          - href: weeks/01-pca/worksheet.qmd
+            text: "Week 1: coding worksheet"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+
+execute:
+  freeze: auto       # re-run R only when a page changes; commit _freeze/
+  warning: false
+  message: false

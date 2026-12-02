@@ -1,0 +1,15 @@
+---
+title: "Setup"
+---
+
+You only need this for the **worksheets**. The explore pages work in any web browser.
+
+1. Install [R](https://cran.r-project.org/) and [RStudio Desktop](https://posit.co/download/rstudio-desktop/).
+2. In the RStudio console, run:
+
+```r
+install.packages(c("tidyverse", "plotly"))
+```
+
+3. Download the week's worksheet (link on its page), open it in RStudio, and run the chunks from top to bottom.
+   The worksheets read their data straight from the web, so you don't need to download data files or fix any paths.
