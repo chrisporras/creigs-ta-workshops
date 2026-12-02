@@ -1,12 +1,12 @@
-# Build the week 1 PCA data from the 2023 legacy files (creigs_ta_2023/kennewick-pca/data).
+# Build the week 1 PCA data from the 2023 legacy files (legacy/repos/creigs_ta_2023/kennewick-pca/data).
 # The 3 PCs were precomputed in 2023 from 1000 Genomes phase 3 genotypes (pipeline not preserved).
 # The "UNKNOWN" stand-in is HG01073 (AMR / PUR); its true labels are deliberately NOT written here.
 #
 # Usage (from repo root):
-#   Rscript data-raw/01-pca_from_legacy.R ../creigs_ta_2023/kennewick-pca/data
+#   Rscript data-raw/01-pca_from_legacy.R ../legacy/repos/creigs_ta_2023/kennewick-pca/data
 suppressPackageStartupMessages(library(tidyverse))
 args <- commandArgs(trailingOnly = TRUE)
-legacy <- if (length(args)) args[[1]] else "../creigs_ta_2023/kennewick-pca/data"
+legacy <- if (length(args)) args[[1]] else "../legacy/repos/creigs_ta_2023/kennewick-pca/data"
 out <- "weeks/01-pca/data"
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 

@@ -23,7 +23,7 @@ Background is in `CLAUDE.md`.
 ## 2. Weeks 1–2 (PCA → UMAP): first deliverable
 
 ### Slides
-Reuse `slides/PCA_workshop_creigs.pptx` mostly unchanged. Small edits:
+Reuse `../legacy/slides/PCA_workshop_creigs.pptx` mostly unchanged. Small edits:
 - Point the "Activity" slides (15–19) at the new site URL / QR code.
 - Fix the typo "Principle components" (slides 4–5).
 - Decide how to frame the "unknown" (see the open question below).
@@ -55,7 +55,7 @@ Fixes to the legacy Rmd:
 | 6–8 stats, GLMs, MAST | stat-gen and biostats decks (linear regression, p-values); R crash course; dream/variancePartition tutorial and LMM deck | Update dream for pseudobulk scRNA DE (mixed models as an extension beyond MAST). Recycle the crash-course regression exercises as a warm-up. |
 | 9–11 public data / careers | none | New. Pull a Tabula Sapiens / CELLxGENE subset, then do a guided re-analysis mini-project. |
 
-The R crash course (`creigs_ta_2023/crash-course`) can become a **week 0 / setup** page.
+The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the note in `../legacy/README.md` about the two versions) can become a **week 0 / setup** page.
 
 ## 4. Decisions (2026-12-01)
 
@@ -81,5 +81,7 @@ The R crash course (`creigs_ta_2023/crash-course`) can become a **week 0 / setup
 - [x] Pushed to GitHub and published on Pages (2026-12-01): https://chrisporras.github.io/creigs-ta-workshops/
 - [ ] Scan the slide QR code with a phone and try the plots on mobile
 - [ ] Check the slides by eye in Google Slides
+- [x] Legacy material moved to `../legacy/` (local workspace only; nothing deleted, indexed in `../legacy/README.md`)
+- [x] Week 2 plan: `weeks/02-umap/PLAN.md`
 - [ ] `data-raw/` script to compute about 20 PCs from 1000 Genomes genotypes (needed for week 2)
-- [ ] Week 2 UMAP page
+- [ ] Week 2 UMAP explorer, worksheet, solutions and slides

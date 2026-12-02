@@ -36,7 +36,7 @@ quarto render                          # full site -> _site/
 quarto render weeks/01-pca/index.qmd   # one page
 quarto preview
 quarto publish gh-pages
-Rscript data-raw/01-pca_from_legacy.R ../creigs_ta_2023/kennewick-pca/data   # regenerate week 1 data
+Rscript data-raw/01-pca_from_legacy.R ../legacy/repos/creigs_ta_2023/kennewick-pca/data   # regenerate week 1 data
 ```
 
 `execute: freeze: auto` is set, so commit `_freeze/`. Pages only re-execute when their source changes.
