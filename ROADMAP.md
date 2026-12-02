@@ -59,7 +59,7 @@ The R crash course (`creigs_ta_2023/crash-course`) can become a **week 0 / setup
 
 ## 4. Decisions (2026-12-01)
 
-1. Repo name: `creigs-ta-workshops`. The site URL assumed on the slides is `chrisporras.github.io/creigs-ta-workshops`. The repo has not been pushed yet.
+1. Repo name: `creigs-ta-workshops`. The site URL assumed on the slides is `chrisporras.github.io/creigs-ta-workshops`. Published with `quarto publish gh-pages`.
 2. Keep HG01073 (PUR) as the stand-in UNKNOWN. It is an example, not Kennewick Man's genome, and the pages say so.
 3. Interactivity: pre-rendered plotly only. No webR.
 4. Slides: the TA's Google Slides deck is the real copy. Edits are delivered as a `.pptx` that can be imported, plus `CHANGES.md` with text that can be pasted.
@@ -78,7 +78,8 @@ The R crash course (`creigs_ta_2023/crash-course`) can become a **week 0 / setup
 - [x] Week 1 slides: `slides/01-pca/PCA_and_Ancestry.pptx` and `CHANGES.md`
 - [x] Week 1 explorer: `weeks/01-pca/index.qmd`, built on the `R/pca_plots.R` helpers
 - [x] Week 1 worksheet and solutions (solutions are behind spoiler folds and linked only from the end of the worksheet)
-- [ ] Push to GitHub, enable Pages, then test the QR code and the worksheet's data URL
+- [x] Pushed to GitHub and published on Pages (2026-12-01): https://chrisporras.github.io/creigs-ta-workshops/
+- [ ] Scan the slide QR code with a phone and try the plots on mobile
 - [ ] Check the slides by eye in Google Slides
 - [ ] `data-raw/` script to compute about 20 PCs from 1000 Genomes genotypes (needed for week 2)
 - [ ] Week 2 UMAP page
