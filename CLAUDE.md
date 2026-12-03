@@ -19,7 +19,7 @@ Each week has a folder `weeks/NN-topic/` containing:
 Other folders:
 - `R/`: helpers shared across pages, loaded with `source(here::here("R/..."))`. The `here` package finds the repo root through the `.Rproj` file.
 - `data-raw/`: scripts that regenerate `weeks/*/data` from upstream sources.
-- `slides/NN-topic/`: `.pptx` decks plus a `CHANGES.md` listing the slide text so it can be pasted by hand. The **real copy of each deck is the TA's Google Slides**. The `.pptx` here is a snapshot or a set of proposed edits. Keep every slide change easy to copy into Google Slides: use the deck's own layouts, text that can be pasted, and a list of edits in `CHANGES.md`. `slides/` and `data-raw/` are excluded from the site render.
+- `slides/NN-topic/` (**gitignored: the whole `slides/` folder is local only, never commit it**): `.pptx` decks plus a `CHANGES.md` listing the slide text so it can be pasted by hand. The **real copy of each deck is the TA's Google Slides**. The `.pptx` here is a snapshot or a set of proposed edits. Keep every slide change easy to copy into Google Slides: use the deck's own layouts, text that can be pasted, and a list of edits in `CHANGES.md`. `slides/` and `data-raw/` are excluded from the site render.
 
 ## Week 1 PCA data: things that aren't obvious
 
@@ -35,7 +35,7 @@ Other folders:
 - From marker genes in this sample: `Micro-PVM_1_1-SEAAD` = monocytes and `Micro-PVM_2_2-SEAAD` = T cells (not microglia); `Micro-PVM_3-SEAAD` = GPNMB/MITF/PTPRG-high, which matches our ADAM/GPNMB subtype; `Micro-PVM_1` = PVM; `Micro-PVM_2_1-SEAAD` = proliferating. The labels are kept in `SUPERTYPE_GUESS` in `R/umap_plots.R`.
 - `.rds` files are **gzip**, not xz: `readRDS(url(...))` can't read xz. Students must `library(Matrix)` before reading them.
 - The PCA/UMAP call in the data-raw script, the worksheet and the solutions is identical, so student maps match the explore page.
-- Deck: `slides/02-umap/` is **gitignored (local only)**: the deck, `PRESENTER_GUIDE.md` (for the TA presenting it), `CHANGES.md`, `build_deck.py` and `img/`. Edit the text in `build_deck.py` and rerun it (it rewrites the `.pptx` and `CHANGES.md`). Paper figure crops come from the medRxiv v2 PDF.
+- Deck (local only, like all of `slides/`): `slides/02-umap/` holds the deck, `PRESENTER_GUIDE.md` (for the TA presenting it), `CHANGES.md`, `build_deck.py` and `img/`. Edit the text in `build_deck.py` and rerun it (it rewrites the `.pptx` and `CHANGES.md`). Paper figure crops come from the medRxiv v2 PDF.
 
 ## Commands
 
