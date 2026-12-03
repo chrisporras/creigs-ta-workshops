@@ -21,6 +21,10 @@ website:
             text: "Week 1: PCA & ancestry explorer"
           - href: weeks/01-pca/worksheet.qmd
             text: "Week 1: coding worksheet"
+          - href: weeks/02-umap/index.qmd
+            text: "Week 2: UMAP & brain cells explorer"
+          - href: weeks/02-umap/worksheet.qmd
+            text: "Week 2: coding worksheet"
 
 format:
   html:

@@ -8,7 +8,7 @@ You only need this for the **worksheets**. The explore pages work in any web bro
 2. In the RStudio console, run:
 
 ```r
-install.packages(c("tidyverse", "plotly"))
+install.packages(c("tidyverse", "plotly", "uwot"))
 ```
 
 3. Download the week's worksheet (link on its page), open it in RStudio, and run the chunks from top to bottom.

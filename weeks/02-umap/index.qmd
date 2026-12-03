@@ -1,0 +1,228 @@
+---
+title: "UMAP in the wild: mapping brain cells"
+subtitle: "Week 2 · TA session activity"
+execute:
+  echo: false
+---
+
+```{r setup}
+source(here::here("R/umap_plots.R"))
+brain <- load_umap_data("brain")
+mg    <- load_umap_data("microglia")
+comp  <- donor_composition()
+mean_pct <- function(st, adnc) {
+  comp |> filter(supertype == st, ADNC == adnc) |> pull(pct) |> mean() |> sprintf(fmt = "%.1f%%")
+}
+```
+
+Last week each dot was a **person**, placed by their genotypes. This week each dot is a **cell nucleus**
+from a human brain, placed by the genes it expresses. The pipeline is the same one the lecture ran on
+simulated data: expression matrix → PCA → 20 PCs → `uwot::umap()`. This time the cells are real.
+
+The data come from the **[Seattle Alzheimer's Disease Brain Cell Atlas (SEA-AD)](https://portal.brain-map.org/explore/seattle-alzheimers-disease)**:
+single-nucleus RNA-seq of the prefrontal cortex from 80 older donors, ranging from no Alzheimer's disease (AD)
+pathology to severe AD. It's a public cousin of the PsychAD cohort we used in our microglia study
+([Lee, …, Porras, …, Roussos, medRxiv 2024](https://doi.org/10.1101/2023.10.25.23297558)). PsychAD data is
+controlled-access, so we use SEA-AD here.
+
+::: {.callout-tip}
+## How to use these plots
+- **Hover** over any point to see the cell's type, donor and the donor's AD pathology.
+- Use the **buttons or dropdown** at the top left to switch views or genes.
+- **Click** a name in the legend to hide that group. **Double-click** to show only that group.
+- **Zoom** by dragging a box. **Double-click** the plot to reset.
+:::
+
+## Step 1: A map of brain cells
+
+We took **300 nuclei from each of 10 brain cell types (subclasses)**: four kinds of neurons, the main glia,
+and vascular cells. That's 3,000 nuclei × about 2,000 genes, so PCA → UMAP takes seconds on a laptop.
+
+```{r brain-map}
+plot_map(brain, "subclass", SUBCLASS_COLORS, "Subclass")
+```
+
+**Try the `PC1 × PC2` button.** Which cell types does PCA already separate? Which ones pile on top of
+each other until UMAP pulls them apart?
+
+::: {.callout-note collapse="true"}
+## Why does UMAP separate more than PC1 × PC2? (Connects to the lecture)
+PC1 × PC2 shows only 2 of the 20 PCs that UMAP used, so it can only separate cell types that differ
+along those two directions. UMAP builds its neighbour graph from **all 20 PCs** and then tries to keep
+each cell next to its 15 nearest neighbours. Cell types that differ along PC5 or PC12 get their own
+island. That's the same idea as week 1, where PC3 separated groups that overlapped on PC1 × PC2.
+:::
+
+## Step 2: Which island is which?
+
+Real datasets don't arrive labelled. You work out what each cluster is from **marker genes**, genes that are
+only on in one cell type. Pick a gene from the dropdown, and the colour shows how much each cell expresses
+it.
+
+```{r brain-genes}
+plot_gene_map(brain, c("P2RY12", "GFAP", "AQP4", "MBP", "MOG", "PDGFRA", "CLDN5", "COL1A2", "SLC17A7", "GAD1"))
+```
+
+**Which island is the microglia?** Find it with **P2RY12**, then check your answer against the Step 1
+colours.
+
+::: {.callout-note collapse="true"}
+## Marker cheat sheet
+| Gene | Cell type |
+|---|---|
+| P2RY12 | Microglia (the brain's resident immune cells) |
+| GFAP, AQP4 | Astrocytes |
+| MBP, MOG | Oligodendrocytes (myelin) |
+| PDGFRA | Oligodendrocyte precursor cells (OPCs) |
+| CLDN5 | Endothelial cells (blood vessels) |
+| COL1A2 | Vascular leptomeningeal cells (VLMC) |
+| SLC17A7 | Excitatory neurons |
+| GAD1 | Inhibitory neurons |
+
+Markers in single-nucleus data are noisy. You'll see low-level "spill-over" in other cell types. Look for
+where a gene is **consistently high**, not for single bright dots.
+:::
+
+## Step 3: Zoom in on the microglia
+
+On the whole-brain map, microglia are one tidy blob. That's not because microglia are all the same. To
+lay out 10 very different cell types, UMAP has to spend its two dimensions on the **big** differences.
+
+So we do what single-cell papers do: take **only the microglia/PVM nuclei**, then rerun the whole pipeline
+on them (new highly variable genes → new PCA → new UMAP). In our microglia study this is how the 13 subtypes
+became visible.
+
+```{r mg-map}
+plot_map(mg, "supertype", SUPERTYPE_COLORS, "SEA-AD supertype")
+```
+
+::: {.callout-warning}
+## This map is not to scale
+Microglia/PVM supertypes are very unequal in size: about 90% of these nuclei are `Micro-PVM_2`. To make the
+rare ones visible, this map uses **at most 350 nuclei per supertype** (1,973 in total). That's fine for
+looking at the shape of each group. But **you can't read how common each group is from this map.** Step 5
+uses all ~41,000 nuclei for that.
+:::
+
+**What appeared that wasn't visible in Step 1?** Some of these islands are far from the others. Are they
+really microglia?
+
+## Step 4: Find our subtypes in someone else's data
+
+Our study named microglia/PVM subtypes after their marker genes. If those subtypes are real biology rather
+than a quirk of our dataset, the same markers should light up coherent groups in an **independent** dataset
+from another lab. (We checked this in our paper too, against published, living-tissue and spatial data.)
+
+```{r mg-genes}
+plot_gene_map(mg, c("P2RY12", "CX3CR1", "CECR2", "GPNMB", "MITF", "PTPRG", "CD163", "F13A1", "MKI67", "CCL3", "IFI44L"))
+```
+
+**For each SEA-AD supertype, which of our subtypes does it look like?** Write down your guesses, then reveal.
+
+::: {.callout-important collapse="true"}
+## Reveal: what the markers say
+```{r guess-table}
+knitr::kable(SUPERTYPE_GUESS, col.names = c("SEA-AD supertype", "Looks like", "Marker genes"))
+```
+
+Two of the "microglia/PVM" supertypes aren't microglia at all. Re-embedding the subset made the
+**monocytes** and **T cells** that had been lumped in with them stand out as separate islands. Our study
+removed the same cell types before building its taxonomy.
+
+The GPNMB-high group (`Micro-PVM_3-SEAAD`) matches our **ADAM / GPNMB** subtype, the one most tied to AD.
+It also sits right next to the homeostatic microglia rather than on its own island. Is it a separate
+cell type, or a **state** that homeostatic microglia can shift into? The map alone can't tell you.
+:::
+
+## Step 5: Disease on the map vs. disease in the numbers
+
+Here's the microglia map coloured by each donor's **AD neuropathologic change (ADNC)**, from *Not AD* to *High*.
+
+```{r mg-adnc}
+plot_map(mg, "ADNC", ADNC_COLORS, "ADNC", toggle_pca = FALSE)
+```
+
+The GPNMB-high island looks dominated by *High* ADNC. But remember the map is **not to scale**, and most
+donors in SEA-AD have high ADNC anyway. The right question is per donor: **what fraction of each donor's
+microglia** is in each supertype? This plot uses **all ~41,000 microglia/PVM nuclei**. Each dot is one of the
+80 donors.
+
+```{r composition}
+plot_composition(comp)
+```
+
+On average, `Micro-PVM_3-SEAAD` makes up `r mean_pct("Micro-PVM_3-SEAAD", "Not AD")` of a *Not AD*
+donor's microglia/PVM, but `r mean_pct("Micro-PVM_3-SEAAD", "High")` in *High* ADNC donors. That's the same
+direction as the GPNMB subtype in our study, in an independent cohort.
+
+::: {.callout-note collapse="true"}
+## How our study measured microglia "plasticity" (hint: not from the UMAP)
+In [our paper](https://doi.org/10.1101/2023.10.25.23297558) the UMAPs were used, in the words of the
+Methods, "for the visualization of the resulting clusters". The **clusters** came from a k-nearest-neighbour
+graph built on batch-corrected PCs, not from the UMAP picture. The claims about change came from:
+
+- **Composition models.** Per-donor subtype proportions, modelled with age, sex, ancestry and technical
+  batch as covariates. This is how we found that the homeostatic CECR2 subtype declines and PICALM rises with age
+  and AD, GPNMB rises with AD, and the shifts sharpen after Braak stage III.
+- **Trajectory methods.** Transport maps between consecutive Braak stages (moscot) and CellRank 2 gave a
+  disease "pseudotime" for every cell.
+
+The box plot above is a simplified version of the first approach. It has no covariates and no statistics,
+so treat it as a picture, not a result.
+:::
+
+## Audit the claim
+
+For each statement about the microglia maps, decide whether **the map shows it** or whether it **needs more
+analysis**, and say what analysis.
+
+1. "Monocytes and T cells are transcriptionally distinct from microglia."
+2. "GPNMB-high microglia are more common in people with AD."
+3. "GPNMB-high microglia come from homeostatic microglia, because the two islands touch."
+4. "PVMs are about twice as different from homeostatic microglia as GPNMB-high microglia are, judging by the distances on the map."
+5. "That small separate island must be a new microglia subtype."
+
+::: {.callout-important collapse="true"}
+## Reveal: one way to answer
+1. **Mostly shown**, together with the marker genes. Separate islands with clearly different markers
+   are about as solid as UMAP evidence gets. Still check that the island isn't driven by one donor or by doublets.
+2. **Needs more analysis.** The map is subsampled and not to scale. You need per-donor proportions with a
+   model that accounts for age, sex and batch (Step 5, done properly).
+3. **Needs more analysis.** Touching means the cells are similar, not that one turned into the other. Direction in
+   time needs trajectory methods, and ideally time-resolved or lineage data.
+4. **Not supported.** The lecture warned that UMAP gaps aren't calibrated. Compare groups in PC space or
+   with gene-level statistics instead.
+5. **Needs more analysis.** Check its markers (Step 4 found T cells this way), whether it comes from one donor
+   or batch, its doublet scores, and whether it shows up again in an independent dataset.
+:::
+
+## Discuss
+
+- [Becht et al. 2019](https://doi.org/10.1038/nbt.4314) (cited in the lecture) made UMAP the default in
+  single-cell work. [Chari & Pachter 2023](https://doi.org/10.1371/journal.pcbi.1011288) argue that 2D
+  embeddings distort so much that they are "specious art". After today, where do you stand? What would you
+  still use a UMAP for?
+- We sampled **300 nuclei per cell type**. In a real cortex, excitatory neurons outnumber microglia by about 10 to 1.
+  How would that change the whole-brain map?
+- PsychAD has 1,470 donors. If one donor's microglia formed their own island, would you call it a subtype?
+  What would you check?
+- The lecture's maps came from simulated data with a known answer. Here we don't know the "true" labels.
+  We relied on annotations made by the SEA-AD team. How does that change how you read the map?
+
+## Try it in R
+
+The [coding worksheet](worksheet.qmd) walks you through building these maps yourself: PCA, UMAP, marker genes,
+then zooming in on microglia.
+
+<details><summary>Where this data comes from</summary>
+Single-nucleus RNA-seq of dorsolateral prefrontal cortex from the Seattle Alzheimer's Disease Brain Cell Atlas
+(Gabitto et al. 2024, <a href="https://doi.org/10.1038/s41593-024-01774-5"><i>Nat Neurosci</i></a>),
+downloaded from <a href="https://cellxgene.cziscience.com/collections/1ca90a2d-2943-483d-b678-b809bf464c30">CELLxGENE</a>
+(CC-BY 4.0). We excluded the young neurotypical reference donors. Subclass and supertype labels are the SEA-AD
+team's. Our whole-brain sample takes 300 random nuclei from each of 10 subclasses, and the microglia sample takes
+up to 350 per supertype. Counts were log-normalised (counts per 10,000, then log1p), and we kept about 2,000
+highly variable genes plus marker genes. Then PCA (centred, not scaled) → 20 PCs →
+<code>uwot::umap(n_neighbors = 15, min_dist = 0.2, n_epochs = 500, init = "pca")</code> with seed 42. The scripts
+are in <code>data-raw/02-seaad_subset.*</code> in the
+<a href="https://github.com/chrisporras/creigs-ta-workshops">GitHub repo</a>.
+</details>

@@ -1,0 +1,169 @@
+---
+title: "Week 2 worksheet: solutions"
+---
+
+::: {.callout-warning}
+## Spoilers ahead: try the worksheet first
+This isn't graded. The point is the reasoning you do along the way. Work through the
+[worksheet](worksheet.qmd) yourself, or at least have a go at each question, before opening the answers
+below. Each answer is folded, so you can check one step at a time.
+:::
+
+```{r setup}
+library(tidyverse)
+library(Matrix)
+library(uwot)
+
+data_dir <- here::here("weeks/02-umap/data")   # the worksheet reads the same files from GitHub
+expr <- readRDS(file.path(data_dir, "expr_brain.rds"))
+meta <- read_csv(file.path(data_dir, "meta_brain.csv"), show_col_types = FALSE)
+```
+
+::: {.callout-note collapse="true"}
+## 0. Load the data
+```{r}
+dim(expr)
+expr[1:5, c("P2RY12", "GFAP", "MBP")]
+count(meta, subclass)
+```
+3,000 nuclei (rows) × 2,007 genes (columns), 300 nuclei per subclass. The dots in the sparse matrix are zeros:
+most genes aren't detected in most nuclei.
+:::
+
+::: {.callout-note collapse="true"}
+## 1. PCA
+```{r}
+pca <- prcomp(as.matrix(expr), center = TRUE, scale. = FALSE)
+var_pct <- 100 * pca$sdev^2 / sum(pca$sdev^2)
+
+tibble(PC = 1:30, var_pct = var_pct[1:30]) |>
+  ggplot(aes(PC, var_pct)) +
+  geom_point() + geom_line() +
+  labs(y = "% of variance") +
+  theme_minimal()
+
+pcs <- pca$x[, 1:20]
+sum(var_pct[1:20])
+```
+The scores are in **`pca$x`**, with one row per nucleus and one column per PC. The curve flattens after about PC 10,
+and the first 20 PCs hold about 60% of the variance. That's far more than PC1–3 held for genotypes in week 1, because
+brain cell types differ in thousands of genes at once.
+:::
+
+::: {.callout-note collapse="true"}
+## 2. UMAP
+```{r}
+set.seed(42)
+um <- umap(pcs, n_neighbors = 15, min_dist = 0.2, n_epochs = 500,
+           init = "pca", n_threads = 1, n_sgd_threads = 1)
+
+cells <- meta |> mutate(UMAP1 = um[, 1], UMAP2 = um[, 2])
+
+ggplot(cells, aes(UMAP1, UMAP2, colour = subclass)) +
+  geom_point(size = 0.5) +
+  coord_equal() +
+  theme_minimal()
+```
+**Q1.** All 10 subclasses get their own island. Some subclasses are split into more than one piece. L5 ET,
+for example, has a small separate island. A split like this could be a real sub-population, a donor or batch
+effect, or a quirk of the layout. The map alone can't tell you which (see the audit on the explore page).
+Your map may be rotated or mirrored compared with the explore page. That's fine: UMAP axes have no meaning.
+:::
+
+::: {.callout-note collapse="true"}
+## 3. Marker genes
+```{r}
+cells <- cells |> mutate(P2RY12 = expr[, "P2RY12"])
+
+ggplot(arrange(cells, P2RY12), aes(UMAP1, UMAP2, colour = P2RY12)) +
+  geom_point(size = 0.5) +
+  scale_colour_viridis_c() +
+  coord_equal() +
+  theme_minimal()
+```
+**Q2.** The island where P2RY12 is consistently high is the microglia, and it matches `Microglia-PVM` in the
+step 2 plot. `arrange()` sorts the cells so the high expressers are drawn last, on top. Otherwise they can hide
+under the zeros.
+:::
+
+::: {.callout-note collapse="true"}
+## 4. Zoom in on the microglia
+```{r}
+run_umap <- function(expr) {
+  pca <- prcomp(as.matrix(expr), center = TRUE, scale. = FALSE)
+  set.seed(42)
+  umap(pca$x[, 1:20], n_neighbors = 15, min_dist = 0.2, n_epochs = 500,
+       init = "pca", n_threads = 1, n_sgd_threads = 1)
+}
+
+expr_mg <- readRDS(file.path(data_dir, "expr_microglia.rds"))
+meta_mg <- read_csv(file.path(data_dir, "meta_microglia.csv"), show_col_types = FALSE)
+
+um_mg <- run_umap(expr_mg)
+mg <- meta_mg |> mutate(UMAP1 = um_mg[, 1], UMAP2 = um_mg[, 2])
+
+ggplot(mg, aes(UMAP1, UMAP2, colour = supertype)) +
+  geom_point(size = 0.6) +
+  coord_equal() +
+  theme_minimal()
+```
+**Q3.** Six supertypes now form separate groups. With only microglia/PVM in the data, the PCs (and the
+highly variable genes chosen for this file) describe the differences **among** these cells. On the whole-brain
+map those differences were tiny next to "microglia vs. neuron", so PCA and UMAP spent their dimensions on the
+big differences. Two of the new islands turn out not to be microglia: one is monocytes, one is T cells
+(check `VCAN` and `CD247`, or the reveal on the explore page).
+:::
+
+::: {.callout-note collapse="true"}
+## 5. Donors and disease
+```{r}
+ggplot(mg, aes(UMAP1, UMAP2, colour = donor_id)) +
+  geom_point(size = 0.6) +
+  coord_equal() +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# How much of each supertype comes from its single biggest donor?
+mg |>
+  count(supertype, donor_id) |>
+  group_by(supertype) |>
+  summarise(n_donors = n(), top_donor_pct = round(100 * max(n) / sum(n), 1))
+```
+**Q4.** The donors are mixed through every island. No supertype gets more than a small fraction of its nuclei
+from one donor, so none of the islands is a one-donor artefact. (In a dataset that hasn't been batch-corrected,
+islands made of a single donor are a classic warning sign.)
+
+```{r}
+counts <- read_csv(file.path(data_dir, "microglia_supertype_counts.csv"), show_col_types = FALSE)
+
+counts |>
+  group_by(donor_id, ADNC) |>
+  summarise(pct = 100 * sum(n_cells[supertype == "Micro-PVM_3-SEAAD"]) / sum(n_cells),
+            .groups = "drop") |>
+  group_by(ADNC) |>
+  summarise(n_donors = n(), mean_pct = round(mean(pct), 1))
+```
+**Q5.** On average, the GPNMB-high supertype `Micro-PVM_3-SEAAD` goes from under 1% of a *Not AD* donor's
+microglia/PVM to about 5% in *High* ADNC donors. The map couldn't show this, because it caps every supertype at
+350 nuclei, and most of the nuclei come from High-ADNC donors anyway. The table uses all ~41,000 nuclei and
+gives every donor equal weight. A real analysis would also adjust for age, sex and batch, and test the trend.
+That's what the composition models in our microglia paper did.
+:::
+
+::: {.callout-note collapse="true"}
+## Bonus: the neighbour graph
+```{r}
+set.seed(42)
+fit <- umap(pcs, n_neighbors = 15, min_dist = 0.2, n_epochs = 500, init = "pca",
+            n_threads = 1, n_sgd_threads = 1, ret_nn = TRUE)
+nn <- fit$nn$euclidean$idx
+nn[1:3, 1:6]
+
+# What fraction of each nucleus's 14 neighbours (excluding itself) share its subclass?
+same <- matrix(meta$subclass[nn[, -1]], nrow = nrow(nn)) == meta$subclass
+round(100 * mean(same), 1)
+```
+Each row of `nn` lists a nucleus and its nearest neighbours in 20-PC space. The first column is the nucleus
+itself. Almost every neighbour has the same subclass, so the graph already "knows" the cell types before any
+layout happens. Next week's clustering methods (Louvain/Leiden) work directly on this graph.
+:::

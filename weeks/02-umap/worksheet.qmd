@@ -1,0 +1,168 @@
+---
+title: "Week 2 worksheet: make your own brain-cell UMAP"
+subtitle: "Optional coding assignment · UMAP & single-cell RNA-seq"
+execute:
+  eval: false
+---
+
+::: {.callout-tip}
+## Get started
+1. Do the [explore page](index.qmd) first.
+2. [Download this worksheet](https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/02-umap/worksheet.qmd)
+   (right-click → *Save link as…*) and open it in RStudio.
+3. Run the chunks in order, filling in each `___`. You'll need `tidyverse` and `uwot` installed (see [Setup](../../setup.qmd)).
+:::
+
+The lecture ran PCA → UMAP on simulated data. Here you'll run **the same code on real brain cells**:
+3,000 nuclei from the SEA-AD atlas, 300 from each of 10 cell types. Then you'll zoom in on the microglia.
+
+## 0. Load the data
+
+```{r}
+library(tidyverse)
+library(Matrix)   # sparse matrices; load it before reading the data
+library(uwot)     # UMAP, as in the lecture
+
+base_url <- "https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/02-umap/data/"
+expr <- readRDS(url(paste0(base_url, "expr_brain.rds")))
+meta <- read_csv(paste0(base_url, "meta_brain.csv"))
+
+dim(expr)
+expr[1:5, c("P2RY12", "GFAP", "MBP")]
+count(meta, subclass)
+```
+
+`expr` holds log-normalised expression: one **row per nucleus** and one **column per gene** (about 2,000
+highly variable genes). It's the same layout as the lecture's matrix. The dots are zeros. `meta` has one row per
+nucleus, in the same order, with its cell type (`subclass`), donor and the donor's AD pathology.
+
+## 1. PCA
+
+Run PCA exactly as in the lecture (centred, not scaled), then make a scree plot of the first 30 PCs.
+
+```{r}
+pca <- prcomp(as.matrix(expr), center = TRUE, scale. = FALSE)
+var_pct <- 100 * pca$sdev^2 / sum(pca$sdev^2)
+
+tibble(PC = 1:30, var_pct = var_pct[1:30]) |>
+  ggplot(aes(PC, var_pct)) +
+  geom_point() + geom_line() +
+  labs(y = "% of variance") +
+  theme_minimal()
+
+pcs <- pca$___[, 1:20]   # which element of pca holds the PC scores?
+sum(var_pct[1:20])
+```
+
+## 2. UMAP
+
+Use the lecture's settings. Setting the seed and using one thread makes your map reproducible. (This takes
+about 30 seconds.)
+
+```{r}
+set.seed(42)
+um <- umap(pcs, n_neighbors = ___, min_dist = 0.2, n_epochs = 500,
+           init = "pca", n_threads = 1, n_sgd_threads = 1)
+
+cells <- meta |> mutate(UMAP1 = um[, 1], UMAP2 = um[, 2])
+
+ggplot(cells, aes(UMAP1, UMAP2, colour = ___)) +
+  geom_point(size = 0.5) +
+  coord_equal() +
+  theme_minimal()
+```
+
+**Q1.** How many separate islands do you see? Is every cell type one island, or are some split?
+
+## 3. Marker genes
+
+In a new dataset you don't get labels. You find each cluster's identity from marker genes. Add the
+expression of the microglia marker **P2RY12** as a column and colour the map by it.
+
+```{r}
+cells <- cells |> mutate(P2RY12 = expr[, "___"])
+
+ggplot(arrange(cells, P2RY12), aes(UMAP1, UMAP2, colour = ___)) +
+  geom_point(size = 0.5) +
+  scale_colour_viridis_c() +
+  coord_equal() +
+  theme_minimal()
+```
+
+**Q2.** Which island is the microglia? Check against your plot from step 2. Why do we `arrange()` the cells
+before plotting? Try other markers too: `GFAP` (astrocytes), `MBP` (oligodendrocytes), `SLC17A7` (excitatory
+neurons), `GAD1` (inhibitory neurons).
+
+## 4. Zoom in on the microglia
+
+A second file holds **only microglia/PVM nuclei**, with its own highly variable genes. Steps 1–2 are
+wrapped in a function below, so you can rerun the whole pipeline in one line.
+
+```{r}
+run_umap <- function(expr) {
+  pca <- prcomp(as.matrix(expr), center = TRUE, scale. = FALSE)
+  set.seed(42)
+  umap(pca$x[, 1:20], n_neighbors = 15, min_dist = 0.2, n_epochs = 500,
+       init = "pca", n_threads = 1, n_sgd_threads = 1)
+}
+
+expr_mg <- readRDS(url(paste0(base_url, "expr_microglia.rds")))
+meta_mg <- read_csv(paste0(base_url, "meta_microglia.csv"))
+
+um_mg <- run_umap(___)
+mg <- meta_mg |> mutate(UMAP1 = um_mg[, 1], UMAP2 = um_mg[, 2])
+
+ggplot(mg, aes(UMAP1, UMAP2, colour = supertype)) +
+  geom_point(size = 0.6) +
+  coord_equal() +
+  theme_minimal()
+```
+
+**Q3.** What can you see now that was hidden inside the single microglia island in step 2? Why does rerunning
+PCA and UMAP on the subset help?
+
+## 5. Donors and disease
+
+First, check that no island is just one person. Colour by `donor_id` (there are too many donors for a legend,
+so it's turned off).
+
+```{r}
+ggplot(mg, aes(UMAP1, UMAP2, colour = ___)) +
+  geom_point(size = 0.6) +
+  coord_equal() +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+**Q4.** Is any island made of a single donor? Why would that be a warning sign?
+
+The map caps every supertype at 350 nuclei, so it can't tell you how **common** each one is. This table counts
+**all** ~41,000 microglia/PVM nuclei per donor. For each donor, compute the % of their microglia/PVM that are the
+GPNMB-high supertype `Micro-PVM_3-SEAAD`, then average by AD pathology (`ADNC`).
+
+```{r}
+counts <- read_csv(paste0(base_url, "microglia_supertype_counts.csv"))
+
+counts |>
+  group_by(donor_id, ADNC) |>
+  summarise(pct = 100 * sum(n_cells[supertype == "___"]) / sum(n_cells),
+            .groups = "drop") |>
+  group_by(___) |>
+  summarise(n_donors = n(), mean_pct = round(mean(pct), 1))
+```
+
+**Q5.** How does this supertype change with AD pathology? What does this table tell you that the UMAP couldn't?
+
+**Bonus.** Add `ret_nn = TRUE` to the `umap()` call from step 2 and look at `fit$nn$euclidean$idx`. Each row
+lists a nucleus's 15 nearest neighbours: this is the graph UMAP built before drawing anything. What fraction of
+each nucleus's neighbours have the same `subclass`? Next week, clustering methods work directly on this graph.
+
+---
+
+::: {.callout-caution collapse="true"}
+## Finished? Check your answers
+Only open the solutions after you've had a real go at every question. Getting stuck and then working it out
+is where the learning happens. This isn't graded, so there's nothing to gain by peeking early.
+
+[→ Week 2 solutions](solutions.qmd)
+:::

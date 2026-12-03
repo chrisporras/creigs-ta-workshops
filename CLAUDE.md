@@ -28,6 +28,15 @@ Other folders:
 - Using PC1–2 only, the UNKNOWN looks close to South Asian populations (GIH, PJL). PC3 is what separates it out. The explore page and worksheet are built around this.
 - In `R/pca_plots.R` the plotly menus use `restyle` with arrays indexed by **trace order**: the super-populations in `SUPERPOP_ORDER`, then the UNKNOWN. Adding traces means updating the menu vectors too.
 
+## Week 2 UMAP data: things that aren't obvious
+
+- The data is a **SEA-AD** (Allen Institute) DLPFC subset from CELLxGENE (CC-BY 4.0), a public stand-in for PsychAD, which is controlled access. Regenerate it with `data-raw/02-seaad_subset.py <h5ad dir> <tmp>` and then `Rscript data-raw/02-seaad_subset.R <tmp>`. The h5ads are about 8 GB and are not kept. Download URLs are in the script docstring.
+- The microglia map **caps each supertype at 350 nuclei**, so it is not to scale. Composition questions use `microglia_supertype_counts.csv` (all ~41k nuclei). Young "Reference" donors are excluded.
+- From marker genes in this sample: `Micro-PVM_1_1-SEAAD` = monocytes and `Micro-PVM_2_2-SEAAD` = T cells (not microglia); `Micro-PVM_3-SEAAD` = GPNMB/MITF/PTPRG-high, which matches our ADAM/GPNMB subtype; `Micro-PVM_1` = PVM; `Micro-PVM_2_1-SEAAD` = proliferating. The labels are kept in `SUPERTYPE_GUESS` in `R/umap_plots.R`.
+- `.rds` files are **gzip**, not xz: `readRDS(url(...))` can't read xz. Students must `library(Matrix)` before reading them.
+- The PCA/UMAP call in the data-raw script, the worksheet and the solutions is identical, so student maps match the explore page.
+- Deck: edit the text in `slides/02-umap/build_deck.py` and rerun it (it rewrites the `.pptx` and `CHANGES.md`). Paper figure crops come from the medRxiv v2 PDF.
+
 ## Commands
 
 ```sh

@@ -1,6 +1,6 @@
 # CREiGS TA modules: revamp roadmap
 
-Status as of 2026-12-01: repo scaffolded, **Week 1 slides and explorer drafted** (see the progress list at the end).
+Status as of 2026-12-03: **Weeks 1 and 2 built** (week 2 not yet pushed or published; see the progress list at the end).
 Background is in `CLAUDE.md`.
 
 ## 1. New repo and framework
@@ -44,7 +44,7 @@ Fixes to the legacy Rmd:
 
 ### Extension ideas (beyond lecture content)
 - **Week 1: PCA on genotypes vs on expression.** Compare what a PC "means" in each case (ancestry clines vs cell-type programs). Also cover how PCA can mislead (Elhaik 2022, which the slides already cite) and the effect of sample-size imbalance between populations. Assignment: drop or downsample one super-population and watch the PCs shift.
-- **Week 2: UMAP on the same 1000 Genomes data** (cf. Diaz-Papkovich et al. 2019, *PLoS Genet*). This bridges the Kennewick story to UMAP: where does the unknown land, how do n_neighbors/min_dist change clusters, and which distances can be trusted? Pair it with the "specious art" critique of UMAP in single-cell work (Chari & Pachter 2023). Assignment: run `uwot::umap` on the top PCs and vary the parameters.
+- **Week 2 (superseded 2026-12-03, see decision 6):** UMAP on the same 1000 Genomes data (cf. Diaz-Papkovich et al. 2019, *PLoS Genet*). This bridges the Kennewick story to UMAP: where does the unknown land, how do n_neighbors/min_dist change clusters, and which distances can be trusted? Pair it with the "specious art" critique of UMAP in single-cell work (Chari & Pachter 2023). Assignment: run `uwot::umap` on the top PCs and vary the parameters.
 - **Data prerequisite:** the legacy CSV holds only 3 precomputed PCs from an unknown pipeline, which is too few for UMAP. Add a `data-raw/` script that recomputes about 20 PCs from public 1000 Genomes phase 3 genotypes (LD-pruned SNPs, plink2) and saves a small CSV. That also gives the data proper provenance.
 
 ## 3. Weeks 3–11: salvage map from legacy material
@@ -63,6 +63,8 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 2. Keep HG01073 (PUR) as the stand-in UNKNOWN. It is an example, not Kennewick Man's genome, and the pages say so.
 3. Interactivity: pre-rendered plotly only. No webR.
 4. Slides: the TA's Google Slides deck is the real copy. Edits are delivered as a `.pptx` that can be imported, plus `CHANGES.md` with text that can be pasted.
+5. (2026-12-03) Week 2 has its own short deck (`slides/02-umap/`), about 20 minutes.
+6. (2026-12-03) Week 2 is about **UMAP on scRNA-seq**, not 1000 Genomes. The case study is our microglia plasticity preprint. The data is a public SEA-AD (DLPFC) subset, because PsychAD is controlled access. The worksheet uses `prcomp` + `uwot`, like the lecture, not Seurat.
 
 ## 5. Suggested order of work
 
@@ -83,5 +85,7 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 - [ ] Check the slides by eye in Google Slides
 - [x] Legacy material moved to `../legacy/` (local workspace only; nothing deleted, indexed in `../legacy/README.md`)
 - [x] Week 2 plan: `weeks/02-umap/PLAN.md`
-- [ ] `data-raw/` script to compute about 20 PCs from 1000 Genomes genotypes (needed for week 2)
-- [ ] Week 2 UMAP explorer, worksheet, solutions and slides
+- [x] Week 2 data: `data-raw/02-seaad_subset.{py,R}` (SEA-AD subset, 2026-12-03)
+- [x] Week 2 explorer, worksheet, solutions (`weeks/02-umap/`) and deck (`slides/02-umap/`)
+- [ ] Week 2: check the deck by eye in Google Slides; push, publish, and test the QR code on a phone
+- [ ] ~~`data-raw/` script for 1000 Genomes PCs~~ (dropped with the week 2 change; optional for a later week)

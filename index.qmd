@@ -13,7 +13,8 @@ Each week has:
 
 | Weeks | Lecture topic | TA session |
 |---|---|---|
-| 1–2 | Dimensionality reduction (PCA, UMAP) | [PCA & ancestry: the Kennewick Man story](weeks/01-pca/index.qmd) |
+| 1 | Dimensionality reduction: PCA | [PCA & ancestry: the Kennewick Man story](weeks/01-pca/index.qmd) |
+| 2 | Dimensionality reduction: UMAP | [UMAP in the wild: mapping brain cells](weeks/02-umap/index.qmd) |
 | 3–5 | KNN graphs, clustering, integration | *coming soon* |
 | 6–8 | Statistics in scRNA-seq | *coming soon* |
 | 9–11 | Public single-cell data & careers | *coming soon* |
