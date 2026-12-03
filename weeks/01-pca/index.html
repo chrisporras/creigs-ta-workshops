@@ -147,6 +147,14 @@ window.Quarto = {
     <a class="dropdown-item" href="../../weeks/01-pca/worksheet.html">
  <span class="dropdown-text">Week 1: coding worksheet</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/02-umap/index.html">
+ <span class="dropdown-text">Week 2: UMAP &amp; brain cells explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/02-umap/worksheet.html">
+ <span class="dropdown-text">Week 2: coding worksheet</span></a>
+  </li>  
     </ul>
   </li>
 </ul>
@@ -391,7 +399,7 @@ PC scores for 1000 Genomes phase 3 individuals were computed in 2023 for the CRE
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/chrisporras\.github\.io\/creigs-ta-workshops\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

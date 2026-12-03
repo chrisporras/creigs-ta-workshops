@@ -109,6 +109,14 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="./weeks/01-pca/worksheet.html">
  <span class="dropdown-text">Week 1: coding worksheet</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./weeks/02-umap/index.html">
+ <span class="dropdown-text">Week 2: UMAP &amp; brain cells explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./weeks/02-umap/worksheet.html">
+ <span class="dropdown-text">Week 2: coding worksheet</span></a>
+  </li>  
     </ul>
   </li>
 </ul>
@@ -161,21 +169,26 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>1–2</td>
-<td>Dimensionality reduction (PCA, UMAP)</td>
+<td>1</td>
+<td>Dimensionality reduction: PCA</td>
 <td><a href="./weeks/01-pca/index.html">PCA &amp; ancestry: the Kennewick Man story</a></td>
 </tr>
 <tr class="even">
+<td>2</td>
+<td>Dimensionality reduction: UMAP</td>
+<td><a href="./weeks/02-umap/index.html">UMAP in the wild: mapping brain cells</a></td>
+</tr>
+<tr class="odd">
 <td>3–5</td>
 <td>KNN graphs, clustering, integration</td>
 <td><em>coming soon</em></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>6–8</td>
 <td>Statistics in scRNA-seq</td>
 <td><em>coming soon</em></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>9–11</td>
 <td>Public single-cell data &amp; careers</td>
 <td><em>coming soon</em></td>
@@ -258,7 +271,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/chrisporras\.github\.io\/creigs-ta-workshops\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
