@@ -32,7 +32,7 @@ PsychAD is controlled access (Synapse syn52795287), so the students use the **SE
 | `worksheet.qmd` | Load → PCA → UMAP → P2RY12 → zoom in on microglia → donors + composition table; bonus `ret_nn` |
 | `solutions.qmd` | Executed answers, folded |
 | `../../R/umap_plots.R` | Plot helpers |
-| `../../slides/02-umap/` | `UMAP_brain_cells.pptx` (11 main + 7 backup), `CHANGES.md`, `build_deck.py`, `img/`, QR |
+| `../../slides/02-umap/` (gitignored, local only) | `UMAP_brain_cells.pptx` (11 main + 7 backup), `PRESENTER_GUIDE.md`, `CHANGES.md`, `build_deck.py`, `img/`, QR |
 
 ## Still to do
 

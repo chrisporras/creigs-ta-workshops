@@ -9,7 +9,7 @@
 #   umap_brain.csv, umap_microglia.csv   metadata + PC1-2 + UMAP1-2 + marker genes (explore page)
 #   microglia_supertype_counts.csv       nuclei per donor x supertype, from ALL ~41k microglia/PVM
 #   variance_brain.csv, variance_microglia.csv  % variance per PC (first 50)
-# and slide figures to slides/02-umap/img/.
+# and slide figures to slides/02-umap/img/ (gitignored; local only).
 #
 # The PCA/UMAP calls are exactly the ones in the worksheet and solutions, so students reproduce
 # the explore-page maps (up to sign flips / small numerical differences).

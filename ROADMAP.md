@@ -63,7 +63,7 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 2. Keep HG01073 (PUR) as the stand-in UNKNOWN. It is an example, not Kennewick Man's genome, and the pages say so.
 3. Interactivity: pre-rendered plotly only. No webR.
 4. Slides: the TA's Google Slides deck is the real copy. Edits are delivered as a `.pptx` that can be imported, plus `CHANGES.md` with text that can be pasted.
-5. (2026-12-03) Week 2 has its own short deck (`slides/02-umap/`), about 20 minutes.
+5. (2026-12-03) Week 2 has its own short deck (`slides/02-umap/`, gitignored and kept locally), about 20 minutes.
 6. (2026-12-03) Week 2 is about **UMAP on scRNA-seq**, not 1000 Genomes. The case study is our microglia plasticity preprint. The data is a public SEA-AD (DLPFC) subset, because PsychAD is controlled access. The worksheet uses `prcomp` + `uwot`, like the lecture, not Seurat.
 
 ## 5. Suggested order of work

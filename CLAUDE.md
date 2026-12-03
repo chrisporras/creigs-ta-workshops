@@ -35,7 +35,7 @@ Other folders:
 - From marker genes in this sample: `Micro-PVM_1_1-SEAAD` = monocytes and `Micro-PVM_2_2-SEAAD` = T cells (not microglia); `Micro-PVM_3-SEAAD` = GPNMB/MITF/PTPRG-high, which matches our ADAM/GPNMB subtype; `Micro-PVM_1` = PVM; `Micro-PVM_2_1-SEAAD` = proliferating. The labels are kept in `SUPERTYPE_GUESS` in `R/umap_plots.R`.
 - `.rds` files are **gzip**, not xz: `readRDS(url(...))` can't read xz. Students must `library(Matrix)` before reading them.
 - The PCA/UMAP call in the data-raw script, the worksheet and the solutions is identical, so student maps match the explore page.
-- Deck: edit the text in `slides/02-umap/build_deck.py` and rerun it (it rewrites the `.pptx` and `CHANGES.md`). Paper figure crops come from the medRxiv v2 PDF.
+- Deck: `slides/02-umap/` is **gitignored (local only)**: the deck, `PRESENTER_GUIDE.md` (for the TA presenting it), `CHANGES.md`, `build_deck.py` and `img/`. Edit the text in `build_deck.py` and rerun it (it rewrites the `.pptx` and `CHANGES.md`). Paper figure crops come from the medRxiv v2 PDF.
 
 ## Commands
 
