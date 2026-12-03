@@ -1,6 +1,6 @@
 # Week 2 plan: UMAP in the wild, mapping brain cells
 
-Status: **built 2026-12-03** (explore page, worksheet, solutions, deck). Not rendered on the site.
+Status: **built and published 2026-12-03** (explore page, worksheet, solutions, deck). Not rendered on the site.
 This replaces the earlier 1000 Genomes genotype-UMAP plan (decision 2026-12-03: week 2 is about scRNA-seq).
 The comparison with the faculty lecture is in the local, untracked `LECTURE_ALIGNMENT.md`.
 
@@ -38,4 +38,3 @@ PsychAD is controlled access (Synapse syn52795287), so the students use the **SE
 
 - Check the deck by eye in Google Slides (no renderer here).
 - Try the explore page on a phone after publishing.
-- Push and publish; the worksheet's raw GitHub URLs only work after pushing to `main`.

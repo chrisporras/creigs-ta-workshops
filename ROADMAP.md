@@ -1,6 +1,6 @@
 # CREiGS TA modules: revamp roadmap
 
-Status as of 2026-12-03: **Weeks 1 and 2 built** (week 2 not yet pushed or published; see the progress list at the end).
+Status as of 2026-12-03: **Weeks 1 and 2 built and published** (see the progress list at the end).
 Background is in `CLAUDE.md`.
 
 ## 1. New repo and framework
@@ -87,5 +87,6 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 - [x] Week 2 plan: `weeks/02-umap/PLAN.md`
 - [x] Week 2 data: `data-raw/02-seaad_subset.{py,R}` (SEA-AD subset, 2026-12-03)
 - [x] Week 2 explorer, worksheet, solutions (`weeks/02-umap/`) and deck (`slides/02-umap/`)
-- [ ] Week 2: check the deck by eye in Google Slides; push, publish, and test the QR code on a phone
+- [x] Week 2 pushed and published (2026-12-03); worksheet verified against the live GitHub URLs
+- [ ] Week 2: check the deck by eye in Google Slides and test the QR code on a phone
 - [ ] ~~`data-raw/` script for 1000 Genomes PCs~~ (dropped with the week 2 change; optional for a later week)
