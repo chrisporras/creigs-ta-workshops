@@ -9,8 +9,8 @@ suppressPackageStartupMessages({
   library(plotly)
 })
 
-# Fixed colours per brain subclass, grouped by family: excitatory neurons blue, inhibitory purple,
-# oligodendrocyte lineage green, astrocytes orange, immune red, vascular brown/grey.
+# Fixed colors per brain subclass, grouped by family: excitatory neurons blue, inhibitory purple,
+# oligodendrocyte lineage green, astrocytes orange, immune red, vascular brown/gray.
 SUBCLASS_COLORS <- c("L5 ET" = "#0072B2", "L6b" = "#56B4E9", "Chandelier" = "#7B3294",
                      "Sst Chodl" = "#C2A5CF", "Oligodendrocyte" = "#009E73", "OPC" = "#8FD175",
                      "Astrocyte" = "#E69F00", "Microglia-PVM" = "#D55E00",
@@ -75,8 +75,8 @@ plot_map <- function(d, group, colors, legend_title, toggle_pca = TRUE, size = 5
     plotly_defaults()
 }
 
-# Colour the map by one gene at a time (a "feature plot"). Only the colour array is restyled per gene
-# (keeps the page small); the hover reads the colour value, so it always shows the selected gene.
+# Color the map by one gene at a time (a "feature plot"). Only the color array is restyled per gene
+# (keeps the page small); the hover reads the color value, so it always shows the selected gene.
 plot_gene_map <- function(d, genes, start = genes[1]) {
   genes <- intersect(genes, names(d))
   buttons <- lapply(genes, function(g) list(method = "restyle", label = g,

@@ -78,8 +78,8 @@ with ancestors from several source populations fall between those populations in
 
 ## Step 3: From super-population to population
 
-Choose a super-population from the dropdown to colour its individual populations. Everyone else turns
-grey. Which populations does the UNKNOWN sit closest to?
+Choose a super-population from the dropdown to color its individual populations. Everyone else turns
+gray. Which populations does the UNKNOWN sit closest to?
 
 ```{r drilldown}
 plot_pca_drilldown(dat, start = "EUR")

@@ -48,15 +48,15 @@ each other until UMAP pulls them apart?
 ::: {.callout-note collapse="true"}
 ## Why does UMAP separate more than PC1 × PC2? (Connects to the lecture)
 PC1 × PC2 shows only 2 of the 20 PCs that UMAP used, so it can only separate cell types that differ
-along those two directions. UMAP builds its neighbour graph from **all 20 PCs** and then tries to keep
-each cell next to its 15 nearest neighbours. Cell types that differ along PC5 or PC12 get their own
+along those two directions. UMAP builds its neighbor graph from **all 20 PCs** and then tries to keep
+each cell next to its 15 nearest neighbors. Cell types that differ along PC5 or PC12 get their own
 island. That's the same idea as week 1, where PC3 separated groups that overlapped on PC1 × PC2.
 :::
 
 ## Step 2: Which island is which?
 
-Real datasets don't arrive labelled. You work out what each cluster is from **marker genes**, genes that are
-only on in one cell type. Pick a gene from the dropdown, and the colour shows how much each cell expresses
+Real datasets don't arrive labeled. You work out what each cluster is from **marker genes**, genes that are
+only on in one cell type. Pick a gene from the dropdown, and the color shows how much each cell expresses
 it.
 
 ```{r brain-genes}
@@ -64,7 +64,7 @@ plot_gene_map(brain, c("P2RY12", "GFAP", "AQP4", "MBP", "MOG", "PDGFRA", "CLDN5"
 ```
 
 **Which island is the microglia?** Find it with **P2RY12**, then check your answer against the Step 1
-colours.
+colors.
 
 ::: {.callout-note collapse="true"}
 ## Marker cheat sheet
@@ -136,7 +136,7 @@ cell type, or a **state** that homeostatic microglia can shift into? The map alo
 
 ## Step 5: Disease on the map vs. disease in the numbers
 
-Here's the microglia map coloured by each donor's **AD neuropathologic change (ADNC)**, from *Not AD* to *High*.
+Here's the microglia map colored by each donor's **AD neuropathologic change (ADNC)**, from *Not AD* to *High*.
 
 ```{r mg-adnc}
 plot_map(mg, "ADNC", ADNC_COLORS, "ADNC", toggle_pca = FALSE)
@@ -158,10 +158,10 @@ direction as the GPNMB subtype in our study, in an independent cohort.
 ::: {.callout-note collapse="true"}
 ## How our study measured microglia "plasticity" (hint: not from the UMAP)
 In [our paper](https://doi.org/10.1101/2023.10.25.23297558) the UMAPs were used, in the words of the
-Methods, "for the visualization of the resulting clusters". The **clusters** came from a k-nearest-neighbour
+Methods, "for the visualization of the resulting clusters". The **clusters** came from a k-nearest-neighbor
 graph built on batch-corrected PCs, not from the UMAP picture. The claims about change came from:
 
-- **Composition models.** Per-donor subtype proportions, modelled with age, sex, ancestry and technical
+- **Composition models.** Per-donor subtype proportions, modeled with age, sex, ancestry and technical
   batch as covariates. This is how we found that the homeostatic CECR2 subtype declines and PICALM rises with age
   and AD, GPNMB rises with AD, and the shifts sharpen after Braak stage III.
 - **Trajectory methods.** Transport maps between consecutive Braak stages (moscot) and CellRank 2 gave a
@@ -220,8 +220,8 @@ Single-nucleus RNA-seq of dorsolateral prefrontal cortex from the Seattle Alzhei
 downloaded from <a href="https://cellxgene.cziscience.com/collections/1ca90a2d-2943-483d-b678-b809bf464c30">CELLxGENE</a>
 (CC-BY 4.0). We excluded the young neurotypical reference donors. Subclass and supertype labels are the SEA-AD
 team's. Our whole-brain sample takes 300 random nuclei from each of 10 subclasses, and the microglia sample takes
-up to 350 per supertype. Counts were log-normalised (counts per 10,000, then log1p), and we kept about 2,000
-highly variable genes plus marker genes. Then PCA (centred, not scaled) → 20 PCs →
+up to 350 per supertype. Counts were log-normalized (counts per 10,000, then log1p), and we kept about 2,000
+highly variable genes plus marker genes. Then PCA (centered, not scaled) → 20 PCs →
 <code>uwot::umap(n_neighbors = 15, min_dist = 0.2, n_epochs = 500, init = "pca")</code> with seed 42. The scripts
 are in <code>data-raw/02-seaad_subset.*</code> in the
 <a href="https://github.com/chrisporras/creigs-ta-workshops">GitHub repo</a>.

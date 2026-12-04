@@ -151,7 +151,7 @@ That's what the composition models in our microglia paper did.
 :::
 
 ::: {.callout-note collapse="true"}
-## Bonus: the neighbour graph
+## Bonus: the neighbor graph
 ```{r}
 set.seed(42)
 fit <- umap(pcs, n_neighbors = 15, min_dist = 0.2, n_epochs = 500, init = "pca",
@@ -159,11 +159,11 @@ fit <- umap(pcs, n_neighbors = 15, min_dist = 0.2, n_epochs = 500, init = "pca",
 nn <- fit$nn$euclidean$idx
 nn[1:3, 1:6]
 
-# What fraction of each nucleus's 14 neighbours (excluding itself) share its subclass?
+# What fraction of each nucleus's 14 neighbors (excluding itself) share its subclass?
 same <- matrix(meta$subclass[nn[, -1]], nrow = nrow(nn)) == meta$subclass
 round(100 * mean(same), 1)
 ```
-Each row of `nn` lists a nucleus and its nearest neighbours in 20-PC space. The first column is the nucleus
-itself. Almost every neighbour has the same subclass, so the graph already "knows" the cell types before any
+Each row of `nn` lists a nucleus and its nearest neighbors in 20-PC space. The first column is the nucleus
+itself. Almost every neighbor has the same subclass, so the graph already "knows" the cell types before any
 layout happens. Next week's clustering methods (Louvain/Leiden) work directly on this graph.
 :::

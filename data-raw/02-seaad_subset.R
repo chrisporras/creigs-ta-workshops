@@ -1,10 +1,10 @@
-# Week 2 data, step 2 of 2: normalise the SEA-AD samples, pick genes, run PCA + UMAP.
+# Week 2 data, step 2 of 2: normalize the SEA-AD samples, pick genes, run PCA + UMAP.
 #
 # Usage (from the repo root, after data-raw/02-seaad_subset.py):
 #   Rscript data-raw/02-seaad_subset.R <dir written by 02-seaad_subset.py>
 #
 # Writes to weeks/02-umap/data/:
-#   expr_brain.rds, expr_microglia.rds   log-normalised expression, sparse dgCMatrix (cells x genes)
+#   expr_brain.rds, expr_microglia.rds   log-normalized expression, sparse dgCMatrix (cells x genes)
 #   meta_brain.csv, meta_microglia.csv   one row per cell, same order as the matrices
 #   umap_brain.csv, umap_microglia.csv   metadata + PC1-2 + UMAP1-2 + marker genes (explore page)
 #   microglia_supertype_counts.csv       nuclei per donor x supertype, from ALL ~41k microglia/PVM
@@ -43,7 +43,7 @@ read_set <- function(name) {
   list(counts = counts, meta = meta)
 }
 
-# CP10k + log1p, the usual scRNA-seq normalisation (Seurat LogNormalize / scanpy normalize_total+log1p).
+# CP10k + log1p, the usual scRNA-seq normalization (Seurat LogNormalize / scanpy normalize_total+log1p).
 log_normalise <- function(counts) {
   lib <- rowSums(counts)
   x <- Diagonal(x = 1e4 / lib) %*% counts
