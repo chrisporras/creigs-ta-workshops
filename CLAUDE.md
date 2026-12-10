@@ -33,7 +33,8 @@ Work through these in order. `ROADMAP.md` has the status and the plan for the ne
 6. **`worksheet.qmd`**, with `eval: false`. It opens with a "Get started" tip (do the explore page first, download link, packages), then `## 0. Load the data` from `raw.githubusercontent.com` URLs, numbered steps with `___` blanks and **Q1, Q2…** questions, a **Bonus**, and the collapsed "Finished? Check your answers" callout that links to the solutions. Use the **same function calls and settings as the lecture's own R code** (week 2 used `prcomp` and `uwot`, not Seurat).
 7. **`solutions.qmd`**: a spoiler warning, then executed answers in collapsed callouts. It reads the same files locally through `here::here()`.
 8. **Deck (local only, in `slides/NN-topic/`)**: about 20 minutes. `build_deck.py` (python-pptx in a venv) writes the `.pptx` and `CHANGES.md`. Include a `PRESENTER_GUIDE.md`, an `img/` folder and an activity QR code that links to the explore page.
-9. **Publish.** Add the week's explore page and worksheet to the navbar in `_quarto.yml`, run `quarto render` (full site), commit `_freeze/`, push to `main` (the worksheet's data URLs only work after this), run `quarto publish gh-pages`, then run the worksheet against the live URLs.
+9. **Publish.** Add the week's explore page and worksheet to the navbar in `_quarto.yml`, **link the week in
+   the table on the home page (`index.qmd`)**, replacing its "coming soon" entry, and run `quarto render` (full site), commit `_freeze/`, push to `main` (the worksheet's data URLs only work after this), run `quarto publish gh-pages`, then run the worksheet against the live URLs.
 
 **Style:** American English. The writing is for R beginners: short sentences, plain words, and a jargon term explained the first time it appears. The pages extend the lecture with real data and our own research as the case study, and they say plainly when a picture can't support a claim.
 
