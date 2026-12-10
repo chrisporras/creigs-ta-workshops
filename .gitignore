@@ -11,3 +11,6 @@ LECTURE_ALIGNMENT.md
 
 # slide decks, presenter guides, build scripts and figures: local only (shared via Google Slides / directly)
 slides/
+
+# Claude Code worktrees (local only)
+/.claude/worktrees/

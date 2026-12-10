@@ -21,20 +21,20 @@ Other folders:
 - `data-raw/`: scripts that regenerate `weeks/*/data` from upstream sources.
 - `slides/NN-topic/` (**gitignored: the whole `slides/` folder is local only, never commit it**): `.pptx` decks plus a `CHANGES.md` listing the slide text so it can be pasted by hand. The **real copy of each deck is the TA's Google Slides**. The `.pptx` here is a snapshot or a set of proposed edits. Keep every slide change easy to copy into Google Slides: use the deck's own layouts, text that can be pasted, and a list of edits in `CHANGES.md`. `slides/` and `data-raw/` are excluded from the site render.
 
-## Building a new week (the pattern weeks 1–2 followed)
+## Building a new week (the pattern weeks 1–3 followed)
 
-Work through these in order. `ROADMAP.md` has the status and the plan for the next week.
+Work through these in order. `ROADMAP.md` has the status and the plan for the next week. In practice, run the workspace skill **`/build-week <N>`** (in `../.claude/skills/build-week/`): it follows this checklist, digests lecture videos into transcripts and slide frames, and stops at three gates for the TA (angle, plan, review) before anything ships.
 
-1. **Review the lecture first.** The faculty lecture arrives as a zip (for example `Week 2 - UMAP.zip`). Put it in `../lecture-materials/` and extract it to `../lecture-materials/week-NN-topic/`. Never copy anything from it into this repo. Write `weeks/NN-topic/LECTURE_ALIGNMENT.md` (gitignored, local only): what the lecture covers (slides, Rmd, which packages and settings), then a table of the plan's items marked **cut**, **reframe** or **keep**, so the TA material extends the lecture rather than repeating it. The weeks 1–2 files show the format.
+1. **Review the lecture first.** The faculty lecture arrives as a zip (for example `Week 2 - UMAP.zip`). Put it in `../lecture-materials/` and extract it to `../lecture-materials/week-NN-topic/`. Never copy anything from it into this repo. Write `weeks/NN-topic/LECTURE_ALIGNMENT.md` (gitignored, local only): what the lecture covers (slides, Rmd, which packages and settings), then a table of the plan's items marked **cut**, **reframe** or **keep**, so the TA material extends the lecture rather than repeating it. The weeks 1–3 files show the format.
 2. **Write `weeks/NN-topic/PLAN.md`** (committed): the idea, what it adds beyond the lecture, the data source and how it is regenerated, a deliverables table, and a "Still to do" list. `weeks/02-umap/PLAN.md` is the template. Agree on the angle with the TA before building.
 3. **Data.** Write a `data-raw/NN-*.{R,py}` script that regenerates `weeks/NN-topic/data/` from a public source, with the download URLs in its header. Keep files small (a few MB each) and student-safe: no answers in student data. Save `.rds` with gzip. Reuse an earlier week's data when the story continues (weeks 3–5 can build on the week 2 SEA-AD files).
 4. **Helpers in `R/<topic>_plots.R`**: pre-rendered plotly only (no webR), `scattergl` for large point clouds, colorblind-safe fixed palettes (Okabe-Ito), and a dropdown or buttons instead of "double-click the legend". Menus that `restyle` by **trace order** must be kept in step with the traces.
 5. **`index.qmd`, the explore page**, with `echo: false`. Structure: a link back to last week's story, a "How to use these plots" tip, `## Step 1…N` sections that each ask one question, collapsed `callout-important` **Reveal** answers, a `## Audit the claim` exercise, `## Discuss` questions, and a `## Try it in R` link to the worksheet.
 6. **`worksheet.qmd`**, with `eval: false`. It opens with a "Get started" tip (do the explore page first, download link, packages), then `## 0. Load the data` from `raw.githubusercontent.com` URLs, numbered steps with `___` blanks and **Q1, Q2…** questions, a **Bonus**, and the collapsed "Finished? Check your answers" callout that links to the solutions. Use the **same function calls and settings as the lecture's own R code** (week 2 used `prcomp` and `uwot`, not Seurat).
 7. **`solutions.qmd`**: a spoiler warning, then executed answers in collapsed callouts. It reads the same files locally through `here::here()`.
-8. **Deck (local only, in `slides/NN-topic/`)**: about 20 minutes. `build_deck.py` (python-pptx in a venv) writes the `.pptx` and `CHANGES.md`. Include a `PRESENTER_GUIDE.md`, an `img/` folder and an activity QR code that links to the explore page.
+8. **Deck (local only, in `slides/NN-topic/`)**: about 20 minutes. `build_deck.py` (python-pptx, run with `~/.venvs/creigs/bin/python -I`) writes the `.pptx` and `CHANGES.md`. Every slide gets speaker notes with a timing. Include a `PRESENTER_GUIDE.md`, an `img/` folder and an activity QR code that links to the explore page.
 9. **Publish.** Add the week's explore page and worksheet to the navbar in `_quarto.yml`, **link the week in
-   the table on the home page (`index.qmd`)**, replacing its "coming soon" entry, and run `quarto render` (full site), commit `_freeze/`, push to `main` (the worksheet's data URLs only work after this), run `quarto publish gh-pages`, then run the worksheet against the live URLs.
+   the table on the home page (`index.qmd`)**, replacing its "coming soon" entry, and run `quarto render` (full site), commit `_freeze/`, push to `main` (the worksheet's data URLs only work after this), run `quarto publish gh-pages`, then run the worksheet against the live URLs and check the live home page links the week. The gitignored files (`slides/NN-topic/`, `LECTURE_ALIGNMENT.md`) exist only where they were made: if you built in a git worktree, copy them to the main checkout before removing it.
 
 **Style:** American English. The writing is for R beginners: short sentences, plain words, and a jargon term explained the first time it appears. The pages extend the lecture with real data and our own research as the case study, and they say plainly when a picture can't support a claim.
 
@@ -55,6 +55,19 @@ Work through these in order. `ROADMAP.md` has the status and the plan for the ne
 - The PCA/UMAP call in the data-raw script, the worksheet and the solutions is identical, so student maps match the explore page.
 - Deck (local only, like all of `slides/`): `slides/02-umap/` holds the deck, `PRESENTER_GUIDE.md` (for the TA presenting it), `CHANGES.md`, `build_deck.py` and `img/`. Edit the text in `build_deck.py` and rerun it (it rewrites the `.pptx` and `CHANGES.md`). Paper figure crops come from the medRxiv v2 PDF.
 
+## Week 3 kNN data: things that aren't obvious
+
+- `data-raw/03-knn.R` downloads nothing: it reads the week 2 files in `weeks/02-umap/data/` and writes small CSVs to `weeks/03-knn/data/` (plus slide figures to the local `slides/03-knn/img/`). Rerun it if the week 2 data ever changes. It uses `FNN`, which comes with `uwot`, so there are no new packages.
+- The 20 **held-out donors** (the "new data" for label transfer) are drawn with `set.seed(3)` and saved in `heldout_donors.csv`, which the worksheet also reads. Changing them changes every number on the page.
+- `FNN::knn()` **breaks tied votes at random**, so `set.seed(42)` comes right before every `knn()` call in the data script, the worksheet and the solutions. Keep it that way, or the three stop agreeing.
+- Neighbors are exact (`get.knn`), Euclidean, on the same 20 PCs as week 2 (`uwot` also uses exact neighbors below 4,096 cells).
+- Step 1's distance ratio uses 300 nuclei from the whole brain sample (`set.seed(1)`: 10.1× in PCs vs. 2.2× in genes); the worksheet uses microglia (4.7× vs. 1.6×). The difference is deliberate, and the solutions say so.
+- Unknown nuclei C and D in Step 3 were picked as **split votes with homeostatic microglia** (C is 8 vs. 7 and right; D is outvoted and wrong), to set up the theme "state vs. cell type".
+- The Step 2 graph (`plot_knn_graph()` in `R/knn_plots.R`) has 12 traces in this order: 4 edge traces (k = 5 one-way, k = 5 mutual, k = 15 one-way, k = 15 mutual), 6 supertypes, then 2 "no mutual neighbor" overlays. Its buttons `restyle` by that order. Mutual pairs are drawn once, and `slim()` drops plotly's `attrs` copy, which keeps the page at about 3.4 MB; k = 50 edges were left out for size (the text gives its numbers).
+- Every number in the explore page and solutions prose is computed inline from the CSVs, so a data rerun updates the text.
+- Same-donor teaser (Step 6): the page compares neighbors **within a supertype** (16% vs. about 3% by chance); worksheet Bonus B uses all neighbors (16.0% vs. 1.7%). Donor effects are left for week 5 (integration).
+- Deck (local only): `slides/03-knn/` holds `Name_that_nucleus.pptx`, `build_deck.py`, `CHANGES.md`, `PRESENTER_GUIDE.md`, `img/` and the QR code.
+
 ## Commands
 
 ```sh
@@ -64,8 +77,10 @@ quarto render weeks/01-pca/index.qmd   # one page
 quarto preview
 quarto publish gh-pages
 Rscript data-raw/01-pca_from_legacy.R ../legacy/repos/creigs_ta_2023/kennewick-pca/data   # regenerate week 1 data
+Rscript data-raw/03-knn.R              # regenerate week 3 data (reads the week 2 files)
+~/.venvs/creigs/bin/python -I slides/03-knn/build_deck.py   # rebuild a week's deck and CHANGES.md
 ```
 
 `execute: freeze: auto` is set, so commit `_freeze/`. Pages only re-execute when their source changes.
 
-To edit a `.pptx`, python-pptx is not installed system-wide, so create a venv. LibreOffice Impress is not installed, so slides **can't be rendered to images** for a visual check.
+python-pptx, qrcode, pillow and faster-whisper are in the venv `~/.venvs/creigs` (not system-wide). LibreOffice Impress is not installed, so slides **can't be rendered to images** for a visual check.
