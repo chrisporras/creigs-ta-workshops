@@ -1,8 +1,8 @@
 # CREiGS TA modules: revamp roadmap
 
 Status as of 2026-12-10: **Weeks 1 and 2 built and published. Week 3 (kNN networks) is built and
-published** (plan in `weeks/03-knn/PLAN.md`). Weeks 4–5 next, with the `/build-week` skill
-(see the workspace `CLAUDE.md`). The progress list is at the end.
+published** (plan in `weeks/03-knn/PLAN.md`). Week 4 (Louvain & Leiden clustering) is next,
+with the `/build-week` skill: see section 7 and the workspace `CLAUDE.md`. The progress list is at the end.
 Background, and the step-by-step pattern for building a week, are in `CLAUDE.md`.
 
 ## 1. New repo and framework
@@ -53,7 +53,7 @@ Fixes to the legacy Rmd:
 
 | Weeks | Reusable legacy material | Gap / idea |
 |---|---|---|
-| 3–5 KNN, Louvain/Leiden, integration | none | New. (Updated 2026-12-10.) Continue with the week 2 SEA-AD nuclei, not 1000 Genomes: week 3 builds the kNN graph on the same 20 PCs, week 4 clusters it with Louvain/Leiden and compares the clusters with the SEA-AD labels, and week 5 treats donors as the "batch" to motivate integration. See section 6. |
+| 3–5 KNN, Louvain/Leiden, integration | none | New. (Updated 2026-12-10.) Continue with the week 2 SEA-AD nuclei, not 1000 Genomes: week 3 builds the kNN graph on the same 20 PCs (**done**, see decision 7), week 4 clusters it with Louvain/Leiden and compares the clusters with the SEA-AD labels, and week 5 treats donors as the "batch" to motivate integration. See section 6. |
 | 6–8 stats, GLMs, MAST | stat-gen and biostats decks (linear regression, p-values); R crash course; dream/variancePartition tutorial and LMM deck | Update dream for pseudobulk scRNA DE (mixed models as an extension beyond MAST). Recycle the crash-course regression exercises as a warm-up. |
 | 9–11 public data / careers | none | New. Pull a Tabula Sapiens / CELLxGENE subset, then do a guided re-analysis mini-project. |
 
@@ -79,7 +79,8 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 2. Port the Kennewick data and code into `weeks/01-pca/`, applying the fixes and the beginner plotly features.
 3. Write the `data-raw/` 1000 Genomes PC script, then build the week 2 UMAP page on top of it.
 4. Port the crash course into `setup`/week 0.
-5. Draft weeks 3–5 next. They are the largest gap.
+5. ~~Draft weeks 3–5 next.~~ Week 3 done (2026-12-10). Next: week 4 (section 7), then week 5, each with
+   `/build-week <N>`.
 
 ## 6. Week 3: K-nearest neighbor networks
 
@@ -138,6 +139,24 @@ probably becomes a separate "Weeks 3–5: KNN, clustering & integration" menu.
 3. Is there a week 3 deck, and about 20 minutes like week 2?
 4. Should weeks 3–5 share one evolving dataset and story, as proposed in section 3?
 
+## 7. Week 4: Louvain & Leiden clustering (next session)
+
+Not started. **First step:** the TA adds `Week 4 - *.zip` to `../lecture-materials/` (not there yet), then
+run `/build-week 4` from the workspace. The skill digests the lecture and pitches angles; nothing below is
+agreed.
+
+Hooks already planted in week 3, to pick up or drop after the lecture review:
+- Same nuclei, same 20 PCs, same k = 15 exact kNN graph (`data-raw/03-knn.R`): week 4 can cluster the very
+  graph students drew in Step 2 and compare clusters with the SEA-AD supertypes.
+- The week 3 explore page's Discuss section says our study "defined its 13 microglia subtypes by clustering
+  a kNN graph (next week's topic)", and the theme "state vs. cell type" (GPNMB-high vs. homeostatic)
+  carries over: does clustering split them, and does the answer change with resolution or k?
+- Week 3's same-donor teaser should stay a teaser: donor effects and integration are week 5.
+
+Package check (2026-12-10): `igraph`, `leiden`, `bluster` and `Seurat` are **not installed** in
+`~/R/library`. Match whatever the lecture's code uses (likely `igraph::cluster_louvain` /
+`cluster_leiden`), and tell students in the worksheet's "Get started" tip if it is a new install.
+
 ## Progress
 
 - [x] Repo scaffold: Quarto site, `.Rproj`, `here`-based paths, `freeze: auto`
@@ -161,3 +180,6 @@ probably becomes a separate "Weeks 3–5: KNN, clustering & integration" menu.
 - [x] Week 3: data (`data-raw/03-knn.R`), explore page, worksheet, solutions, deck and presenter guide built (2026-12-10)
 - [x] Week 3: TA review, pushed (PR #3), published (2026-12-10); worksheet verified against the live GitHub URLs
 - [ ] Week 3: check the deck by eye in Google Slides and the explore page on a phone
+- [x] Home page table links week 3 and lists weeks 4 and 5 separately (2026-12-10, PR #5)
+- [x] `CLAUDE.md` week 3 data notes, `ROADMAP` section 7 (week 4 hooks), workspace `CLAUDE.md` status (2026-12-10)
+- [ ] Week 4: lecture zip from the TA, then `/build-week 4`
