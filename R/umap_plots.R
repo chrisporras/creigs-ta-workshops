@@ -28,7 +28,7 @@ SUPERTYPE_GUESS <- tribble(
   "Micro-PVM_3-SEAAD",    "GPNMB-high microglia (like our ADAM/GPNMB)", "GPNMB, MITF, PTPRG",
   "Micro-PVM_2_1-SEAAD",  "Proliferating microglia",                    "MKI67",
   "Micro-PVM_1",          "Perivascular macrophages (PVM)",             "CD163, F13A1",
-  "Micro-PVM_1_1-SEAAD",  "Monocytes (not microglia)",                  "VCAN, FCN1, KYNU",
+  "Micro-PVM_1_1-SEAAD",  "Monocytes (not microglia)",                  "VCAN, FCN1",
   "Micro-PVM_2_2-SEAAD",  "T cells (not microglia)",                    "CD247, THEMIS, BCL11B")
 
 load_umap_data <- function(set = c("brain", "microglia"), dir = here::here("weeks/02-umap/data")) {

@@ -114,8 +114,13 @@ than a quirk of our dataset, the same markers should light up coherent groups in
 from another lab. (We checked this in our paper too, against published, living-tissue and spatial data.)
 
 ```{r mg-genes}
-plot_gene_map(mg, c("P2RY12", "CX3CR1", "CECR2", "GPNMB", "MITF", "PTPRG", "CD163", "F13A1", "MKI67", "CCL3", "IFI44L"))
+plot_gene_map(mg, c("P2RY12", "CX3CR1", "CECR2", "GPNMB", "MITF", "PTPRG", "CD163", "F13A1", "MKI67", "CCL3", "IFI44L",
+                    "VCAN", "FCN1", "CD247", "THEMIS", "BCL11B"))
 ```
+
+The last five genes in the dropdown aren't microglia markers. **VCAN** and **FCN1** mark blood **monocytes**,
+and **CD247**, **THEMIS** and **BCL11B** mark **T cells**. Switch between **P2RY12** and one of them. Do any
+islands go dark for P2RY12 but light up for the other gene?
 
 **For each SEA-AD supertype, which of our subtypes does it look like?** Write down your guesses, then reveal.
 
@@ -184,8 +189,9 @@ analysis**, and say what analysis.
 
 ::: {.callout-important collapse="true"}
 ## Reveal: one way to answer
-1. **Mostly shown**, together with the marker genes. Separate islands with clearly different markers
-   are about as solid as UMAP evidence gets. Still check that the island isn't driven by one donor or by doublets.
+1. **Mostly shown**, together with the marker genes. In Step 4, the monocyte island is bright for VCAN and
+   FCN1, the T-cell island is bright for CD247, THEMIS and BCL11B, and both are nearly dark for the microglia
+   marker P2RY12. Separate islands with clearly different markers are about as solid as UMAP evidence gets. Still check that the island isn't driven by one donor or by doublets.
 2. **Needs more analysis.** The map is subsampled and not to scale. You need per-donor proportions with a
    model that accounts for age, sex and batch (Step 5, done properly).
 3. **Needs more analysis.** Touching means the cells are similar, not that one turned into the other. Direction in
