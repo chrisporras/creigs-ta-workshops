@@ -1,0 +1,271 @@
+---
+title: "Name that nucleus: kNN graphs on brain cells"
+subtitle: "Week 3 · TA session activity"
+execute:
+  echo: false
+---
+
+```{r setup}
+source(here::here("R/knn_plots.R"))
+mg <- load_umap_data("microglia")
+kd <- load_knn_data()
+pred <- kd$pred
+ratio <- setNames(kd$dist_summary$farthest_over_nearest, kd$dist_summary$space)
+n_iso <- function(k) sum(kd$isolated$k == k)
+acc_k <- function(k) sprintf("%.1f%%", kd$acc$accuracy[kd$acc$k == k])
+correct <- pred$true == pred$predicted
+n_true <- function(st) sum(pred$true == st)
+n_as <- function(st, as) sum(pred$true == st & pred$predicted == as)
+low <- pred$confidence < 0.6
+hg <- c("Micro-PVM_2", "Micro-PVM_3-SEAAD")   # homeostatic and GPNMB-high
+comma <- function(x) format(x, big.mark = ",")
+mix <- function(k, col = "same_donor_pct") sprintf("%.0f%%", kd$mixing[[col]][kd$mixing$k == k])
+```
+
+In week 2, UMAP built **"its neighbor graph from all 20 PCs"** before drawing anything, and the worksheet
+bonus pulled that graph out with `ret_nn = TRUE`. This week the graph is the main event. A **k-nearest
+neighbor (kNN) graph** links every cell to the k cells most similar to it. The lecture showed how it's built
+and listed what it's used for, all on toy data. Here we build it on the **same real brain nuclei** as last
+week, and use it for an everyday job the lecture didn't cover: **naming new cells from their neighbors**.
+
+That job is called **label transfer** (or reference mapping). When a lab sequences new brain tissue, they
+often label its cells by finding each one's nearest neighbors in a well-labeled **reference atlas**, such as
+SEA-AD. Tools like [Azimuth](https://azimuth.hubmapconsortium.org/) and Seurat's `TransferData()` do a
+fancier version of exactly this.
+
+::: {.callout-tip}
+## How to use these plots
+- **Hover** over any point to see the nucleus's supertype, donor and the donor's AD pathology.
+- **Click** a legend entry to hide or show that group. **Drag** to zoom in; **double-click** to reset.
+- Use the **buttons** above a plot to switch between versions of it.
+:::
+
+## Step 1: Why "nearest" needs PCs first
+
+To find a cell's neighbors you need a distance between cells. The lecture warned about the **curse of
+dimensionality**: with thousands of dimensions, every pair of points ends up about the same distance apart,
+so "nearest" stops meaning much. Here are all the distances between 300 real brain nuclei (from week 2's
+whole-brain sample), measured two ways: using all ~2,000 genes, or using the 20 PCs that UMAP used.
+
+```{r dist-hist}
+plot_distance_hist(kd$dist_hist)
+```
+
+**In which space can you tell a close neighbor from a stranger?** Look at the left end of each histogram.
+
+::: {.callout-important collapse="true"}
+## Reveal: what the histograms show
+With 20 PCs there's a bump of **close pairs** on the left: nuclei of the same cell type, about a fifth of
+the average distance apart. With all genes that bump **disappears**. Noise in thousands of genes pushes
+every pair apart, so even two nuclei of the same type look like strangers. For a typical nucleus, its
+farthest nucleus is **`r ratio[["20 PCs"]]` times** farther away than its nearest one in 20 PCs, but only
+**`r ratio[["All ~2,000 genes"]]` times** with all genes.
+
+So the lecture's advice holds on real cells: reduce with PCA first, then look for neighbors. Real data
+doesn't look like the lecture's uniform random points, though: the curse shows up as missing close pairs
+rather than one narrow spike.
+:::
+
+## Step 2: Meet the neighbors
+
+This is week 2's microglia/PVM map. The gray lines link each nucleus to its **k nearest neighbors**,
+found in the 20 PCs, not on the 2-D map. Use the buttons to switch between k = 5 and k = 15, and
+between **all edges** and **mutual edges only** (kept only when both nuclei list each other as a neighbor).
+
+```{r knn-graph}
+plot_knn_graph(mg, kd$edges, kd$isolated)
+```
+
+**Questions to try:**
+
+- Some lines jump between islands. What does that tell you about the distances UMAP shows you?
+- Switch to **mutual only**. Circled nuclei have **no** mutual neighbor left. How many are there at k = 5
+  vs. k = 15? Why might a strict graph be risky for **rare** cell types?
+
+::: {.callout-important collapse="true"}
+## Reveal: directed vs. mutual
+Only about 56% (k = 5) to 61% (k = 15) of neighbor links are **mutual**: often A is among B's nearest
+neighbors but B has closer friends than A. Keeping only mutual edges leaves **`r n_iso(5)`** of the
+`r comma(nrow(mg))` nuclei with no neighbors at all at k = 5, and **`r n_iso(15)`** at k = 15 (only
+`r n_iso(50)` at k = 50). A stricter graph is cleaner, but cells that sit between groups, or belong to
+small groups, are the first to be cut off. Those are often the most interesting cells.
+
+The long lines show that two nuclei can be neighbors in 20 PCs yet sit far apart on the UMAP. UMAP had to
+squeeze 20 dimensions into 2, which is why last week we said its gaps aren't calibrated.
+:::
+
+::: {.callout-note collapse="true"}
+## Weighted graphs: does it matter how close a neighbor is?
+So far every neighbor counts the same. The lecture also showed **weighted** graphs, where closer neighbors
+get bigger weights, e.g. a Gaussian weight $w = e^{-d^2 / 2\sigma^2}$. When we use the neighbors to
+**vote** on a label (Step 4), weighting barely changes the answer here:
+
+```{r weighted}
+knitr::kable(kd$weighted, col.names = c("How each of the 15 neighbors' votes is weighted", "% correct"))
+```
+
+That fits the lecture's advice not to "lose too much sleep" over these choices: when the neighbors are
+good, how you weight them matters little. (Worksheet bonus A lets you try it.)
+:::
+
+## Step 3: Name that nucleus
+
+In week 1 we placed an UNKNOWN person among labeled populations. Now we do the same for nuclei. We hid the
+labels of every nucleus from **`r nrow(kd$heldout)` donors** (`r nrow(pred)` nuclei), as if they were a new
+dataset, and kept the other donors as our labeled **reference**. For four of the hidden nuclei, here are the
+labels of their **15 nearest reference neighbors**:
+
+```{r unknown}
+plot_unknown_votes(kd$unknown)
+```
+
+**What would you call each nucleus, and how sure are you?** Write down a label and a confidence for each.
+
+::: {.callout-important collapse="true"}
+## Reveal: the SEA-AD labels
+```{r unknown-reveal}
+kd$unknown |>
+  distinct(nucleus, true, predicted) |>
+  mutate(true = st_label(true), predicted = st_label(predicted),
+         right = ifelse(true == predicted, "✓", "✗")) |>
+  knitr::kable(col.names = c("", "SEA-AD label", "Majority vote", "Vote right?"))
+```
+
+**A** and **B** are easy: all 15 neighbors agree. **C** is a coin flip between GPNMB-high and homeostatic
+microglia, and the majority happens to be right. **D** is a **proliferating** microglia, but most of its
+neighbors are homeostatic, so the vote gets it wrong. Keep C and D in mind for Step 5.
+:::
+
+## Step 4: Map 20 donors the reference has never seen
+
+Now we let the neighbors vote for **every** hidden nucleus. Holding out whole **donors**, not random nuclei,
+is the honest test: a new dataset comes from new people, and (as Step 6 shows) nuclei from the same person
+tend to be neighbors.
+
+The lecture said results should be **robust to k**, the number of neighbors. Let's check:
+
+```{r acc-k}
+plot_accuracy_k(kd$acc)
+```
+
+Accuracy stays between `r min(kd$acc$accuracy)`% and `r max(kd$acc$accuracy)`% for every k from 1 to 100.
+At k = 15, **`r acc_k(15)`** of the `r nrow(pred)` hidden nuclei get the right label. Here's who gets
+mistaken for whom:
+
+```{r confusion}
+plot_confusion(pred)
+```
+
+**Is the lecture right that k doesn't matter much here? Which supertypes get confused, and with what?**
+
+::: {.callout-important collapse="true"}
+## Reveal: where the mistakes are
+Yes: on this data the answer hardly depends on k. The mistakes are not random, though. Almost all of them
+land on **homeostatic microglia**:
+
+- `r n_as("Micro-PVM_3-SEAAD", "Micro-PVM_2")` of the `r n_true("Micro-PVM_3-SEAAD")` GPNMB-high nuclei are
+  called homeostatic;
+- `r n_as("Micro-PVM_2_1-SEAAD", "Micro-PVM_2")` of the `r n_true("Micro-PVM_2_1-SEAAD")` proliferating
+  nuclei are called homeostatic.
+
+PVMs, monocytes and T cells are almost never confused with anything. That matches week 2's map, where
+those were the separate islands.
+:::
+
+## Step 5: Where the neighbors disagree
+
+Each hidden nucleus now gets a **vote share**: the fraction of its 15 neighbors that agree with the winning
+label. A nucleus with 15 out of 15 is a confident call; one with 8 out of 15 is a coin flip.
+
+```{r confidence}
+plot_confidence(mg, pred)
+```
+
+**Where on the map are the low-confidence nuclei (the light dots)? What does that suggest about GPNMB-high
+microglia?**
+
+::: {.callout-important collapse="true"}
+## Reveal: a boundary, or a continuum?
+`r sum(low)` hidden nuclei have a vote share below 60%. `r sum(low & pred$true == "Micro-PVM_3-SEAAD")` of
+them are GPNMB-high, and `r sum(low & pred$true %in% hg & pred$predicted %in% hg)` of the `r sum(low)` are
+homeostatic or GPNMB-high nuclei caught between exactly those two labels, where the two groups meet on the
+map. Only
+`r sprintf("%.0f%%", 100 * mean(correct[low]))` of these uncertain calls are right, compared with
+`r sprintf("%.0f%%", 100 * mean(correct[pred$confidence >= 0.9]))` when at least 90% of the neighbors agree.
+So the vote share is a useful warning light.
+
+The disagreement itself is informative. Two **distinct cell types** should have a sharp border with
+confident votes on both sides. A **continuum of states** gives a fuzzy border where neighbors split. PVMs,
+monocytes and T cells behave like distinct types. GPNMB-high microglia behave more like a **state** that
+homeostatic microglia shade into, which fits our study's picture of microglial **plasticity** with age and
+AD. It's suggestive, not proof: the same pattern could come from noisy labels, so a real test needs
+trajectory methods or time-resolved data (week 2's audit, claim 3).
+:::
+
+## Step 6 (teaser): The graph remembers the donor
+
+One more thing hides in the neighborhoods. Among each nucleus's neighbors **of the same supertype**, how
+many come from the **same donor**? If donors didn't matter, it would be about `r mix(15, "chance_pct")`
+(one donor's share of that supertype, on average).
+
+```{r donors}
+plot_donor_mixing(kd$mixing)
+```
+
+At k = 15 it's **`r mix(15)`**, several times what chance predicts. Nuclei from one person cluster
+together even within a supertype. Is that a **batch effect** (each donor was processed separately) or
+real **biology** (each person's microglia really differ)? You can't tell from the graph alone, and the
+answer decides whether you should remove it. That's week 5: **data integration**.
+
+## Audit the claim
+
+For each statement, decide whether **the analysis above shows it** or whether it **needs more analysis**,
+and say what.
+
+1. "94% accuracy means the six supertypes are distinct cell types."
+2. "The nuclei with split votes must be a new subtype."
+3. "k = 15 is the right k for this dataset."
+4. "A mutual graph is always better, because it is stricter."
+5. "Neighbors from the same donor prove there is a batch effect."
+
+::: {.callout-important collapse="true"}
+## Reveal: one way to answer
+1. **Not shown.** High accuracy means the labels can be **predicted** from neighbors, not that the
+   groups are discrete. Most mistakes sit on one fuzzy border (Step 5): some supertypes look like states.
+2. **Needs more analysis.** Split votes mean "between groups". Check markers, donors and doublet scores,
+   and whether the in-between cells form their own group in another dataset, before naming anything.
+3. **Not supported, and not needed.** Accuracy is flat from k = 1 to 100 here, so there isn't one "right"
+   k. What matters is that conclusions don't change with k, which you should check, as in Step 4.
+4. **Not supported.** It's cleaner, but at small k it cuts off `r n_iso(5)` nuclei entirely, and in-between
+   or rare cells go first (Step 2).
+5. **Needs more analysis.** It shows donor structure, not its cause. Donors differ in biology (age, sex,
+   AD stage) as well as in processing. Separating the two needs batch information and the methods of week 5.
+:::
+
+## Discuss
+
+- Label transfer can only give labels that are **in the reference**. What happens to a cell type that's
+  missing from the atlas, such as a disease-specific state? How could the vote share help you spot it?
+- The lecture said "you don't need to lose too much sleep" over k. Steps 2 and 4 found that true for
+  **accuracy** but not for the **mutual graph**. When does k matter?
+- Our study defined its 13 microglia subtypes by clustering a kNN graph (next week's topic). If GPNMB-high
+  cells are a state on a continuum, does it still make sense to give them a name? What would you lose
+  without one?
+- In this page the reference and the "new" donors come from the same atlas and lab. What extra problems
+  would you expect mapping **PsychAD** nuclei onto SEA-AD?
+
+## Try it in R
+
+The [coding worksheet](worksheet.qmd) walks you through all of this with `FNN`, which was installed with
+`uwot` last week: distances, building the graph, mutual edges, label transfer, the k check and the
+confusion table.
+
+<details><summary>Where this data comes from</summary>
+The nuclei are the week 2 SEA-AD samples (Gabitto et al. 2024,
+<a href="https://doi.org/10.1038/s41593-024-01774-5"><i>Nat Neurosci</i></a>; CC-BY 4.0): 3,000 brain nuclei
+for Step 1 and 1,973 microglia/PVM nuclei (at most 350 per supertype) for Steps 2–6, with the same 20 PCs
+(<code>prcomp</code>, centered, not scaled). Neighbors are exact Euclidean neighbors from
+<code>FNN::get.knn()</code>; label transfer is <code>FNN::knn()</code> (majority vote) with the 20 held-out
+donors in <code>data/heldout_donors.csv</code>. The map is week 2's UMAP. The script is
+<code>data-raw/03-knn.R</code> in the <a href="https://github.com/chrisporras/creigs-ta-workshops">GitHub repo</a>.
+</details>

@@ -25,6 +25,12 @@ website:
             text: "Week 2: UMAP & brain cells explorer"
           - href: weeks/02-umap/worksheet.qmd
             text: "Week 2: coding worksheet"
+      - text: "Weeks 3–5: kNN, clustering & integration"
+        menu:
+          - href: weeks/03-knn/index.qmd
+            text: "Week 3: kNN & label transfer explorer"
+          - href: weeks/03-knn/worksheet.qmd
+            text: "Week 3: coding worksheet"
 
 format:
   html:
