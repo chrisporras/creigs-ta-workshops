@@ -1,7 +1,7 @@
 # CREiGS TA modules: revamp roadmap
 
-Status as of 2026-12-10: **Weeks 1 and 2 built and published. Week 3 (kNN networks) is built and in TA
-review** (plan in `weeks/03-knn/PLAN.md`; not yet published). Weeks 4–5 next, with the `/build-week` skill
+Status as of 2026-12-10: **Weeks 1 and 2 built and published. Week 3 (kNN networks) is built and
+published** (plan in `weeks/03-knn/PLAN.md`). Weeks 4–5 next, with the `/build-week` skill
 (see the workspace `CLAUDE.md`). The progress list is at the end.
 Background, and the step-by-step pattern for building a week, are in `CLAUDE.md`.
 
@@ -159,5 +159,5 @@ probably becomes a separate "Weeks 3–5: KNN, clustering & integration" menu.
 - [x] `CLAUDE.md` "Building a new week" checklist and week 3 plan (section 6) written (2026-12-10)
 - [x] Week 3: lecture digested (videos transcribed, `LECTURE_ALIGNMENT.md`), angle agreed, `PLAN.md` approved (2026-12-10)
 - [x] Week 3: data (`data-raw/03-knn.R`), explore page, worksheet, solutions, deck and presenter guide built (2026-12-10)
-- [ ] Week 3: TA review, then push, publish, and test the worksheet against the live URLs
+- [x] Week 3: TA review, pushed (PR #3), published (2026-12-10); worksheet verified against the live GitHub URLs
 - [ ] Week 3: check the deck by eye in Google Slides and the explore page on a phone

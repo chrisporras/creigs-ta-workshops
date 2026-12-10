@@ -1,6 +1,6 @@
 # Week 3 plan: name that nucleus, kNN graphs on brain cells
 
-Status: **approved and built 2026-12-10** (explore page, worksheet, solutions, deck); awaiting TA review.
+Status: **built and published 2026-12-10** (explore page, worksheet, solutions, deck).
 Not rendered on the site.
 The comparison with the faculty lecture is in the local, untracked `LECTURE_ALIGNMENT.md`.
 
@@ -154,5 +154,4 @@ label; when they disagree, the disagreement itself tells you something (here, a 
 
 ## Still to do
 
-- TA review of the built pages and deck.
 - After publishing: check the deck by eye in Google Slides and the explore page on a phone.
