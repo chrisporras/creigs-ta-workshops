@@ -1,0 +1,200 @@
+---
+title: "Week 3 worksheet: solutions"
+---
+
+::: {.callout-warning}
+## Spoilers ahead: try the worksheet first
+This isn't graded. The point is the reasoning you do along the way. Work through the
+[worksheet](worksheet.qmd) yourself, or at least have a go at each question, before opening the answers
+below. Each answer is folded, so you can check one step at a time.
+:::
+
+```{r setup}
+library(tidyverse)
+library(Matrix)
+library(FNN)
+
+# the worksheet reads the same files from GitHub
+expr <- readRDS(here::here("weeks/02-umap/data/expr_microglia.rds"))
+meta <- read_csv(here::here("weeks/02-umap/data/meta_microglia.csv"), show_col_types = FALSE)
+pca <- prcomp(as.matrix(expr), center = TRUE, scale. = FALSE, rank. = 20)
+pcs <- pca$x
+pct <- function(x) sprintf("%.1f%%", 100 * x)
+```
+
+::: {.callout-note collapse="true"}
+## 0. Load the data
+```{r}
+dim(pcs)
+count(meta, supertype)
+```
+`r format(nrow(pcs), big.mark = ",")` nuclei × 20 PCs. The six supertypes have at most 350 nuclei each
+(week 2 capped them so the rare ones are visible).
+:::
+
+::: {.callout-note collapse="true"}
+## 1. Distances: genes vs. PCs
+```{r}
+set.seed(1)
+s <- sample(nrow(pcs), 300)
+
+d_genes <- as.vector(dist(as.matrix(expr)[s, ]))
+d_pcs   <- as.vector(dist(pcs[s, ]))
+
+distances <- bind_rows(
+  tibble(space = "All genes", d = d_genes / mean(d_genes)),
+  tibble(space = "20 PCs",    d = d_pcs / mean(d_pcs))
+)
+ggplot(distances, aes(d, fill = space)) +
+  geom_histogram(bins = 80, alpha = 0.6, position = "identity") +
+  labs(x = "Distance between two nuclei ÷ average distance") +
+  theme_minimal()
+
+far_over_near <- function(m) {
+  D <- as.matrix(dist(m))
+  diag(D) <- NA
+  median(apply(D, 1, max, na.rm = TRUE) / apply(D, 1, min, na.rm = TRUE))
+}
+r_genes <- far_over_near(as.matrix(expr)[s, ])
+r_pcs   <- far_over_near(pcs[s, ])
+c(genes = r_genes, pcs = r_pcs)
+```
+**Q1.** With all genes a nucleus's farthest nucleus is only about **`r round(r_genes, 1)`×** as far as
+its nearest one; with 20 PCs it's about **`r round(r_pcs, 1)`×**. In gene space, noise in thousands of
+genes adds a similar amount of distance to every pair, so near and far blur together (the histogram has
+no close pairs on the left). PCA keeps the directions where nuclei really differ and drops most of the
+noise, so close neighbors stand out. That's why kNN graphs, UMAP and clustering all start from PCs.
+The microglia all belong to one broad class, so the effect is smaller than for the whole-brain sample on
+the explore page, but it's the same direction.
+:::
+
+::: {.callout-note collapse="true"}
+## 2. Build the graph
+```{r}
+graph_stats <- function(k) {
+  nn <- get.knn(pcs, k = k)
+  n <- nrow(pcs)
+  A <- sparseMatrix(i = rep(1:n, times = k), j = as.vector(nn$nn.index), x = 1, dims = c(n, n))
+  mutual <- A * t(A)
+  c(k = k, pct_mutual = round(100 * sum(mutual) / sum(A), 1), no_mutual_neighbor = sum(rowSums(mutual) == 0))
+}
+rbind(graph_stats(15), graph_stats(5))
+
+k <- 15
+nn <- get.knn(pcs, k = 15)
+```
+**Q2.** At k = 15 about `r graph_stats(15)[["pct_mutual"]]`% of edges are mutual, and
+`r graph_stats(15)[["no_mutual_neighbor"]]` nuclei have no mutual neighbor. At k = 5 only about
+`r graph_stats(5)[["pct_mutual"]]`% are mutual and **`r graph_stats(5)[["no_mutual_neighbor"]]`** nuclei
+are cut off completely. Neighbor relations aren't symmetric: a nucleus at the edge of a group lists
+nuclei inside the group, but they have closer friends. A strict (mutual) graph drops those edge nuclei
+first. For a rare cell type with only a handful of nuclei, that can mean losing the whole group, or
+merging it into a neighbor.
+:::
+
+::: {.callout-note collapse="true"}
+## 3. Label transfer
+```{r}
+heldout <- read_csv(here::here("weeks/03-knn/data/heldout_donors.csv"), show_col_types = FALSE)$donor_id
+test <- meta$donor_id %in% heldout
+table(test)
+
+truth <- meta$supertype[test]
+set.seed(42)
+pred <- knn(train = pcs[!test, ], test = pcs[test, ], cl = factor(meta$supertype[!test]),
+            k = 15, prob = TRUE)
+acc15 <- mean(pred == truth)
+acc15
+```
+**Q3.** About **`r pct(acc15)`** of the `r sum(test)` held-out nuclei get the right label. Nuclei from the
+same donor tend to be neighbors (bonus B). If we held out random nuclei, each test nucleus would often find
+its own donor's nuclei in the reference, which makes the task easier than real life. A truly new dataset
+comes from new people, so holding out whole donors is the honest test.
+:::
+
+::: {.callout-note collapse="true"}
+## 4. Is k robust?
+```{r}
+ks <- c(1, 5, 15, 30, 50, 100)
+accuracy <- sapply(ks, function(k) {
+  set.seed(42)
+  p <- knn(pcs[!test, ], pcs[test, ], factor(meta$supertype[!test]), k = k)
+  100 * mean(p == truth)
+})
+
+tibble(k = ks, accuracy = accuracy) |>
+  ggplot(aes(k, accuracy)) +
+  geom_point() + geom_line() +
+  scale_x_log10() +
+  labs(y = "% labeled correctly") +
+  theme_minimal()
+```
+**Q4.** Yes: accuracy stays between `r round(min(accuracy), 1)`% and `r round(max(accuracy), 1)`% across
+the whole range. Even k = 1 (`r round(accuracy[1], 1)`%) does well, because most nuclei sit deep inside
+their own group. k = 1 is the noisiest choice, though: one odd neighbor decides the label. Very large k
+starts to let the big groups outvote small ones. Robust accuracy doesn't mean every result is robust:
+the mutual graph in step 2 changed a lot with k.
+:::
+
+::: {.callout-note collapse="true"}
+## 5. Where it fails
+```{r}
+table(true = truth, predicted = pred)
+
+results <- tibble(true = truth, predicted = as.character(pred), confidence = attr(pred, "prob"))
+
+results |>
+  group_by(true) |>
+  summarise(n = n(), pct_correct = round(100 * mean(true == predicted), 1),
+            mean_vote_share = round(mean(confidence), 2))
+
+uncertain <- results |> filter(confidence < 0.6)
+count(uncertain, true, predicted)
+```
+**Q5.** Almost every mistake ends in **homeostatic microglia** (`Micro-PVM_2`): GPNMB-high
+(`Micro-PVM_3-SEAAD`) and proliferating (`Micro-PVM_2_1-SEAAD`) nuclei get called homeostatic. PVMs,
+monocytes and T cells are almost never confused. Of the `r nrow(uncertain)` uncertain calls,
+`r sum(uncertain$true %in% c("Micro-PVM_2", "Micro-PVM_3-SEAAD") & uncertain$predicted %in% c("Micro-PVM_2", "Micro-PVM_3-SEAAD"))`
+are homeostatic or GPNMB-high nuclei caught between exactly those two labels.
+
+Distinct cell types should have sharp borders and confident votes. A fuzzy border full of split votes looks
+more like a **continuum of states**: GPNMB-high microglia shading into homeostatic ones, which fits the idea
+of microglial plasticity in our study. It's a hint, not proof. Noisy labels near the border would give the
+same pattern, and showing that cells actually move between states needs trajectory methods or time-resolved
+data.
+:::
+
+::: {.callout-note collapse="true"}
+## Bonus A: weighted vote
+```{r}
+nn_test <- get.knnx(pcs[!test, ], pcs[test, ], k = 15)
+train_lab <- meta$supertype[!test]
+
+weighted_vote <- function(sigma) {
+  w <- exp(-nn_test$nn.dist^2 / (2 * sigma^2))
+  votes <- sapply(1:nrow(w), function(i)
+    names(which.max(tapply(w[i, ], train_lab[nn_test$nn.index[i, ]], sum))))
+  100 * mean(votes == truth)
+}
+median(nn_test$nn.dist)
+sapply(c(1.7, 6.7, 27), weighted_vote)
+```
+Accuracy barely moves (within about one percentage point of the unweighted vote). With a large σ every
+weight is close to 1, so it's the ordinary vote. With a small σ the closest neighbor dominates, a bit like
+k = 1. Weighting matters more when neighbors are far apart or the groups overlap a lot.
+:::
+
+::: {.callout-note collapse="true"}
+## Bonus B: the graph remembers the donor
+```{r}
+same_donor <- matrix(meta$donor_id[nn$nn.index], ncol = 15) == meta$donor_id
+obs <- mean(same_donor)
+chance <- sum((table(meta$donor_id) / nrow(meta))^2)
+c(observed = obs, chance = chance)
+```
+About **`r pct(obs)`** of a nucleus's neighbors come from its own donor, compared with about
+`r pct(chance)` if donors didn't matter. Part of that is biology (each donor has their own mix of
+supertypes), and the explore page shows it holds **within** a supertype too. Whether the rest is a technical
+**batch effect** or real person-to-person biology can't be told from the graph alone. That's the question
+week 5 (data integration) takes on.
+:::

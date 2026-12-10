@@ -1,0 +1,5 @@
+vote,accuracy
+Unweighted (every neighbor counts 1),94.1
+"Gaussian, small sigma = 1.7",93.9
+"Gaussian, medium sigma = 6.7",94.7
+"Gaussian, large sigma = 27.0",94.5

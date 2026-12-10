@@ -1,0 +1,207 @@
+---
+title: "Week 3 worksheet: build a kNN graph and name new cells"
+subtitle: "Optional coding assignment · kNN networks & label transfer"
+execute:
+  eval: false
+---
+
+::: {.callout-tip}
+## Get started
+1. Do the [explore page](index.qmd) first.
+2. [Download this worksheet](https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/03-knn/worksheet.qmd)
+   (right-click → *Save link as…*) and open it in RStudio.
+3. Run the chunks in order, filling in each `___`. You'll need `tidyverse` and `uwot` installed (see
+   [Setup](../../setup.qmd)). `uwot` brings **`FNN`** with it, the package we use for neighbors this week.
+:::
+
+The lecture built kNN graphs on toy data. Here you'll build one on **real brain nuclei**: last week's 1,973
+microglia/PVM nuclei from the SEA-AD atlas. Then you'll use it to label nuclei from donors your reference
+has never seen.
+
+## 0. Load the data
+
+```{r}
+library(tidyverse)
+library(Matrix)   # sparse matrices; load it before reading the data
+library(FNN)      # fast nearest-neighbor search (installed with uwot)
+
+base_url <- "https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/"
+expr <- readRDS(url(paste0(base_url, "02-umap/data/expr_microglia.rds")))
+meta <- read_csv(paste0(base_url, "02-umap/data/meta_microglia.csv"))
+
+# Same PCA as week 2: centered, not scaled, keep 20 PCs
+pca <- prcomp(as.matrix(expr), center = TRUE, scale. = FALSE, rank. = 20)
+pcs <- pca$x
+dim(pcs)
+count(meta, supertype)
+```
+
+`pcs` has one **row per nucleus** and one **column per PC**. `meta` has one row per nucleus, in the same
+order, with its SEA-AD `supertype` and `donor_id`.
+
+## 1. Distances: genes vs. PCs
+
+Neighbors are defined by distances. Compare the distances between 300 random nuclei using all ~2,000 genes
+and using the 20 PCs. (`dist()` computes every pair, so we keep it to 300 nuclei.)
+
+```{r}
+set.seed(1)
+s <- sample(nrow(pcs), 300)
+
+d_genes <- as.vector(dist(as.matrix(expr)[s, ]))
+d_pcs   <- as.vector(dist(pcs[___, ]))   # the same 300 nuclei, in PC space
+
+distances <- bind_rows(
+  tibble(space = "All genes", d = d_genes / mean(d_genes)),
+  tibble(space = "20 PCs",    d = d_pcs / mean(d_pcs))
+)
+ggplot(distances, aes(d, fill = space)) +
+  geom_histogram(bins = 80, alpha = 0.6, position = "identity") +
+  labs(x = "Distance between two nuclei ÷ average distance") +
+  theme_minimal()
+
+# For each nucleus: how much farther is its farthest nucleus than its nearest one?
+far_over_near <- function(m) {
+  D <- as.matrix(dist(m))
+  diag(D) <- NA
+  median(apply(D, 1, max, na.rm = TRUE) / apply(D, 1, min, na.rm = TRUE))
+}
+far_over_near(as.matrix(expr)[s, ])
+far_over_near(___)
+```
+
+**Q1.** In which space is the farthest/nearest ratio bigger? Why does that make "nearest neighbor" more
+meaningful there? (This is the lecture's curse of dimensionality, on real cells.)
+
+## 2. Build the graph
+
+`get.knn()` finds each nucleus's k nearest neighbors. `nn.index` has one row per nucleus and one column per
+neighbor; `nn.dist` holds the distances.
+
+```{r}
+k <- 15
+nn <- get.knn(pcs, k = ___)
+nn$nn.index[1:3, ]
+nn$nn.dist[1:3, 1:5]
+```
+
+The lecture stored a graph as an **adjacency matrix**: a 1 in row i, column j means "j is one of i's
+neighbors". It's mostly zeros, so we store it as a sparse matrix.
+
+```{r}
+n <- nrow(pcs)
+A <- sparseMatrix(i = rep(1:n, times = k), j = as.vector(nn$nn.index), x = 1, dims = c(n, n))
+rowSums(A)[1:5]   # every nucleus lists exactly k neighbors
+
+mutual <- A * t(A)   # 1 only where i lists j AND j lists i
+sum(mutual) / sum(A)            # fraction of edges that are mutual
+sum(rowSums(mutual) == ___)     # nuclei left with no mutual neighbor
+```
+
+**Q2.** What fraction of edges are mutual? How many nuclei have no mutual neighbor? Rerun the two chunks
+with `k <- 5`. What changes, and why could that matter for a rare cell type? (Set `k <- 15` again before
+moving on.)
+
+## 3. Label transfer
+
+Pretend 20 donors are a brand-new dataset. Their nuclei become the **test** set; everyone else is the
+labeled **reference**. `knn()` labels each test nucleus by a majority vote of its k nearest reference
+nuclei. (`knn()` breaks tied votes at random, so we set a seed first.)
+
+```{r}
+heldout <- read_csv(paste0(base_url, "03-knn/data/heldout_donors.csv"))$donor_id
+test <- meta$donor_id %in% heldout
+table(test)
+
+truth <- meta$supertype[test]
+set.seed(42)
+pred <- knn(train = pcs[!test, ], test = pcs[test, ], cl = factor(meta$supertype[!test]),
+            k = 15, prob = TRUE)
+
+mean(pred == ___)   # fraction labeled correctly
+```
+
+**Q3.** What percentage of the held-out nuclei get the right label? Why is holding out whole **donors** a
+fairer test than holding out random nuclei?
+
+## 4. Is k robust?
+
+The lecture said that results shouldn't depend much on k. Test it.
+
+```{r}
+ks <- c(1, 5, 15, 30, 50, 100)
+accuracy <- sapply(ks, function(k) {
+  set.seed(42)
+  p <- knn(pcs[!test, ], pcs[test, ], factor(meta$supertype[!test]), k = ___)
+  100 * mean(p == truth)
+})
+
+tibble(k = ks, accuracy = accuracy) |>
+  ggplot(aes(k, accuracy)) +
+  geom_point() + geom_line() +
+  scale_x_log10() +
+  labs(y = "% labeled correctly") +
+  theme_minimal()
+```
+
+**Q4.** Does the lecture's claim hold here? What happens at k = 1, where each nucleus simply copies its
+single nearest neighbor?
+
+## 5. Where it fails
+
+A **confusion table** counts which true supertype was predicted as which. The vote share
+(`attr(pred, "prob")`) says how many of the 15 neighbors agreed with the winning label.
+
+```{r}
+table(true = truth, predicted = ___)
+
+results <- tibble(true = truth, predicted = as.character(pred), confidence = attr(pred, "prob"))
+
+results |>
+  group_by(true) |>
+  summarise(n = n(), pct_correct = round(100 * mean(true == predicted), 1),
+            mean_vote_share = round(mean(confidence), 2))
+
+results |>
+  filter(confidence < ___) |>   # the uncertain calls: less than 60% agreement
+  count(true, predicted)
+```
+
+**Q5.** Which supertypes get confused, and with what? Where do the uncertain calls come from? What does
+that suggest about GPNMB-high microglia: a separate cell type, or a state on a continuum?
+
+**Bonus A (weighted vote).** Give closer neighbors bigger votes with a Gaussian weight,
+$w = e^{-d^2 / 2\sigma^2}$, as in the lecture. Does accuracy change for small, medium or large σ?
+
+```{r}
+nn_test <- get.knnx(pcs[!test, ], pcs[test, ], k = 15)   # test nuclei's 15 nearest reference nuclei
+train_lab <- meta$supertype[!test]
+
+weighted_vote <- function(sigma) {
+  w <- exp(-nn_test$nn.dist^2 / (2 * sigma^2))
+  votes <- sapply(1:nrow(w), function(i)
+    names(which.max(tapply(w[i, ], train_lab[nn_test$nn.index[i, ]], sum))))
+  100 * mean(votes == truth)
+}
+median(nn_test$nn.dist)        # a typical neighbor distance
+sapply(c(1.7, 6.7, 27), weighted_vote)
+```
+
+**Bonus B (preview of week 5).** What fraction of each nucleus's 15 neighbors come from the **same donor**?
+Compare it with what you'd expect if neighbors ignored donors.
+
+```{r}
+same_donor <- matrix(meta$donor_id[nn$nn.index], ncol = 15) == meta$donor_id
+mean(same_donor)
+sum((table(meta$donor_id) / nrow(meta))^2)   # chance: two random nuclei share a donor
+```
+
+---
+
+::: {.callout-caution collapse="true"}
+## Finished? Check your answers
+Only open the solutions after you've had a real go at every question. Getting stuck and then working it out
+is where the learning happens. This isn't graded, so there's nothing to gain by peeking early.
+
+[→ Week 3 solutions](solutions.qmd)
+:::

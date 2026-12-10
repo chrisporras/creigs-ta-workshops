@@ -1,7 +1,8 @@
 # CREiGS TA modules: revamp roadmap
 
-Status as of 2026-12-10: **Weeks 1 and 2 built and published. Week 3 (KNN networks) is next**: see
-section 6 for its plan and the first steps of the next session. The progress list is at the end.
+Status as of 2026-12-10: **Weeks 1 and 2 built and published. Week 3 (kNN networks) is built and in TA
+review** (plan in `weeks/03-knn/PLAN.md`; not yet published). Weeks 4–5 next, with the `/build-week` skill
+(see the workspace `CLAUDE.md`). The progress list is at the end.
 Background, and the step-by-step pattern for building a week, are in `CLAUDE.md`.
 
 ## 1. New repo and framework
@@ -66,6 +67,11 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 4. Slides: the TA's Google Slides deck is the real copy. (2026-12-03: the whole `slides/` folder is gitignored and kept locally.) Edits are delivered as a `.pptx` that can be imported, plus `CHANGES.md` with text that can be pasted.
 5. (2026-12-03) Week 2 has its own short deck (`slides/02-umap/`), about 20 minutes.
 6. (2026-12-03) Week 2 is about **UMAP on scRNA-seq**, not 1000 Genomes. The case study is our microglia plasticity preprint. The data is a public SEA-AD (DLPFC) subset, because PsychAD is controlled access. The worksheet uses `prcomp` + `uwot`, like the lecture, not Seurat.
+7. (2026-12-10) Week 3 is **"Name that nucleus"**: kNN **label transfer** to 20 held-out SEA-AD donors as the
+   main story, a short warm-up on the lecture's methods using real cells (distances in genes vs. PCs, directed vs. mutual
+   vs. weighted graphs, a k-robustness check) and a teaser on same-donor neighbors. Theme: **state vs. cell
+   type** (uncertain calls sit on the GPNMB-high/homeostatic border). Reuses the week 2 data; uses `FNN`
+   (installed with `uwot`), no new packages. Integration methods are kept for week 5. About 20-minute deck.
 
 ## 5. Suggested order of work
 
@@ -75,7 +81,10 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 4. Port the crash course into `setup`/week 0.
 5. Draft weeks 3–5 next. They are the largest gap.
 
-## 6. Week 3: K-nearest neighbor networks (next session)
+## 6. Week 3: K-nearest neighbor networks
+
+**Done (2026-12-10).** This section is the pre-lecture draft, kept for the record. The lecture turned out to
+be two videos with no code; the agreed and built plan is `weeks/03-knn/PLAN.md` (decision 7).
 
 The schedule (`../CREiGS_Online_Schedule.pdf`) lists weeks 3–5 as **K-nearest neighbor networks**,
 **Louvain & Leiden clustering** and **data integration**, each covering application, theory and
@@ -148,6 +157,7 @@ probably becomes a separate "Weeks 3–5: KNN, clustering & integration" menu.
 - [x] American English throughout the site (2026-12-10, PR #1)
 - [x] Week 2 Step 4: monocyte (VCAN, FCN1) and T-cell (CD247, THEMIS, BCL11B) markers added to the microglia dropdown, backing audit claim 1 (2026-12-10, PR #1, published)
 - [x] `CLAUDE.md` "Building a new week" checklist and week 3 plan (section 6) written (2026-12-10)
-- [ ] Week 3: get the lecture zip into `../lecture-materials/` and write `LECTURE_ALIGNMENT.md`
-- [ ] Week 3: agree on the angle with the TA (open questions in section 6), then write `weeks/03-knn/PLAN.md`
-- [ ] Week 3: data, explore page, worksheet, solutions, deck, publish
+- [x] Week 3: lecture digested (videos transcribed, `LECTURE_ALIGNMENT.md`), angle agreed, `PLAN.md` approved (2026-12-10)
+- [x] Week 3: data (`data-raw/03-knn.R`), explore page, worksheet, solutions, deck and presenter guide built (2026-12-10)
+- [ ] Week 3: TA review, then push, publish, and test the worksheet against the live URLs
+- [ ] Week 3: check the deck by eye in Google Slides and the explore page on a phone
