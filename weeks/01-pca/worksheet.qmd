@@ -37,7 +37,7 @@ genetic variance each PC explains.
 
 ## 1. Plot it yourself
 
-Make a PC1 vs. PC2 scatter plot coloured by `Super_Population`. Then draw the UNKNOWN on top as a big black
+Make a PC1 vs. PC2 scatter plot colored by `Super_Population`. Then draw the UNKNOWN on top as a big black
 point.
 
 ```{r}
@@ -49,7 +49,7 @@ ggplot(pcs, aes(x = ___, y = ___, colour = ___)) +
   theme_minimal()
 ```
 
-## 2. Find each population's centre
+## 2. Find each population's center
 
 For each `Population`, compute the **mean** of PC1, PC2 and PC3. This is the population's *centroid*.
 Leave the UNKNOWN out.

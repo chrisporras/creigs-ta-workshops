@@ -7,7 +7,7 @@ suppressPackageStartupMessages({
   library(plotly)
 })
 
-# Okabe-Ito colours (colour-blind safe), fixed per super-population across every plot.
+# Okabe-Ito colors (color-blind safe), fixed per super-population across every plot.
 SUPERPOP_COLORS <- c(AFR = "#E69F00", AMR = "#CC79A7", EAS = "#009E73",
                      EUR = "#0072B2", SAS = "#D55E00")
 SUPERPOP_ORDER  <- names(SUPERPOP_COLORS)
@@ -108,8 +108,8 @@ plot_pca_3d <- function(dat) {
     config(displaylogo = FALSE)
 }
 
-# Pick a super-population from the dropdown: its populations get their own colours,
-# everything else turns grey. Used after the reveal to go from super-population to population.
+# Pick a super-population from the dropdown: its populations get their own colors,
+# everything else turns gray. Used after the reveal to go from super-population to population.
 plot_pca_drilldown <- function(dat, start = "EUR") {
   d <- dat$pcs
   pop_palette <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d")

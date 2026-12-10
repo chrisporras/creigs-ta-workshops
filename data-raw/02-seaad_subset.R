@@ -1,10 +1,10 @@
-# Week 2 data, step 2 of 2: normalise the SEA-AD samples, pick genes, run PCA + UMAP.
+# Week 2 data, step 2 of 2: normalize the SEA-AD samples, pick genes, run PCA + UMAP.
 #
 # Usage (from the repo root, after data-raw/02-seaad_subset.py):
 #   Rscript data-raw/02-seaad_subset.R <dir written by 02-seaad_subset.py>
 #
 # Writes to weeks/02-umap/data/:
-#   expr_brain.rds, expr_microglia.rds   log-normalised expression, sparse dgCMatrix (cells x genes)
+#   expr_brain.rds, expr_microglia.rds   log-normalized expression, sparse dgCMatrix (cells x genes)
 #   meta_brain.csv, meta_microglia.csv   one row per cell, same order as the matrices
 #   umap_brain.csv, umap_microglia.csv   metadata + PC1-2 + UMAP1-2 + marker genes (explore page)
 #   microglia_supertype_counts.csv       nuclei per donor x supertype, from ALL ~41k microglia/PVM
@@ -34,6 +34,10 @@ N_HVG <- 2000
 MARKERS_PAPER <- c("P2RY12", "CX3CR1", "CECR2", "PICALM", "GPNMB", "MITF", "CD163", "F13A1",
                    "CCL3", "IFI44L", "HSPA1A", "MKI67", "TMEM163", "PTPRG")
 MARKERS_CLASS <- c("GFAP", "AQP4", "MBP", "MOG", "PDGFRA", "CLDN5", "COL1A2", "SLC17A7", "GAD1", "P2RY12")
+# Non-microglia immune markers, exported on the microglia map only (explore page Step 4, audit claim 1):
+# monocytes (VCAN, FCN1) and T cells (CD247, THEMIS, BCL11B). They are already HVGs in that subset, so
+# exporting them doesn't change the gene set, PCA or UMAP. (KYNU is also up in monocytes but not specific.)
+MARKERS_NONMG <- c("VCAN", "FCN1", "CD247", "THEMIS", "BCL11B")
 
 read_set <- function(name) {
   counts <- as(readMM(file.path(src, paste0(name, "_counts.mtx"))), "CsparseMatrix")
@@ -43,7 +47,7 @@ read_set <- function(name) {
   list(counts = counts, meta = meta)
 }
 
-# CP10k + log1p, the usual scRNA-seq normalisation (Seurat LogNormalize / scanpy normalize_total+log1p).
+# CP10k + log1p, the usual scRNA-seq normalization (Seurat LogNormalize / scanpy normalize_total+log1p).
 log_normalise <- function(counts) {
   lib <- rowSums(counts)
   x <- Diagonal(x = 1e4 / lib) %*% counts
@@ -72,7 +76,7 @@ embed <- function(expr) {
   list(pca = pca, umap = um)
 }
 
-process <- function(name, markers) {
+process <- function(name, markers, extra_cols = character()) {
   s <- read_set(name)
   x <- log_normalise(s$counts)
   keep <- union(pick_hvg(x, N_HVG), intersect(markers, colnames(x)))
@@ -88,7 +92,7 @@ process <- function(name, markers) {
   var_pct <- 100 * e$pca$sdev^2 / sum(e$pca$sdev^2)
   write_csv(tibble(PC = paste0("PC", 1:50), variance_pct = round(var_pct[1:50], 3)),
             file.path(out, paste0("variance_", name, ".csv")))
-  mk <- as.matrix(expr[, intersect(union(MARKERS_PAPER, MARKERS_CLASS), colnames(expr))])
+  mk <- as.matrix(expr[, intersect(c(union(MARKERS_PAPER, MARKERS_CLASS), extra_cols), colnames(expr))])
   d <- bind_cols(s$meta, PC1 = e$pca$x[, 1], PC2 = e$pca$x[, 2],
                  UMAP1 = e$umap[, 1], UMAP2 = e$umap[, 2], as_tibble(mk)) |>
     mutate(across(c(PC1, PC2, UMAP1, UMAP2), \(v) round(v, 3)))
@@ -100,7 +104,7 @@ process <- function(name, markers) {
 }
 
 brain <- process("brain", union(MARKERS_CLASS, MARKERS_PAPER))
-mg    <- process("microglia", union(MARKERS_PAPER, MARKERS_CLASS))
+mg    <- process("microglia", union(MARKERS_PAPER, MARKERS_CLASS), extra_cols = MARKERS_NONMG)
 file.copy(file.path(src, "microglia_supertype_counts.csv"), out, overwrite = TRUE)
 
 # Sanity check: mean marker expression per supertype (used to describe supertypes on the pages).

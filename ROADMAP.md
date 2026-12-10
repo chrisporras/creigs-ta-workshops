@@ -37,7 +37,7 @@ Fixes to the legacy Rmd:
 
 ### Beginner-friendly plotly
 - Hover tooltips showing sample ID, population code and full description, e.g. "Puerto Rican in Puerto Rico".
-- The UNKNOWN sample drawn as a large, distinctly coloured diamond, always on top.
+- The UNKNOWN sample drawn as a large, distinctly colored diamond, always on top.
 - A dropdown or buttons to highlight one super-population, which replaces the instruction "double-click the legend". Also "reset view" and preset camera angles.
 - A plain-language "how to use this plot" callout: rotate, zoom, hide groups.
 - A guess-the-ancestry checkpoint. It reveals the answer, then drills down from super-population to population.
