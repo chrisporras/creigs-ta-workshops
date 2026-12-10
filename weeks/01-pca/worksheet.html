@@ -201,7 +201,7 @@ window.Quarto = {
   <ul>
   <li><a href="#load-the-data" id="toc-load-the-data" class="nav-link active" data-scroll-target="#load-the-data">0. Load the data</a></li>
   <li><a href="#plot-it-yourself" id="toc-plot-it-yourself" class="nav-link" data-scroll-target="#plot-it-yourself">1. Plot it yourself</a></li>
-  <li><a href="#find-each-populations-centre" id="toc-find-each-populations-centre" class="nav-link" data-scroll-target="#find-each-populations-centre">2. Find each population’s centre</a></li>
+  <li><a href="#find-each-populations-center" id="toc-find-each-populations-center" class="nav-link" data-scroll-target="#find-each-populations-center">2. Find each population’s center</a></li>
   <li><a href="#distance-from-the-unknown-to-every-centroid" id="toc-distance-from-the-unknown-to-every-centroid" class="nav-link" data-scroll-target="#distance-from-the-unknown-to-every-centroid">3. Distance from the UNKNOWN to every centroid</a></li>
   <li><a href="#what-if-we-only-had-2-pcs" id="toc-what-if-we-only-had-2-pcs" class="nav-link" data-scroll-target="#what-if-we-only-had-2-pcs">4. What if we only had 2 PCs?</a></li>
   <li><a href="#discussion-should-every-pc-count-equally" id="toc-discussion-should-every-pc-count-equally" class="nav-link" data-scroll-target="#discussion-should-every-pc-count-equally">5. Discussion: should every PC count equally?</a></li>
@@ -266,7 +266,7 @@ Get started
 </section>
 <section id="plot-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="plot-it-yourself">1. Plot it yourself</h2>
-<p>Make a PC1 vs.&nbsp;PC2 scatter plot coloured by <code>Super_Population</code>. Then draw the UNKNOWN on top as a big black point.</p>
+<p>Make a PC1 vs.&nbsp;PC2 scatter plot colored by <code>Super_Population</code>. Then draw the UNKNOWN on top as a big black point.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>unknown <span class="ot">&lt;-</span> <span class="fu">filter</span>(pcs, Super_Population <span class="sc">==</span> <span class="st">"UNKNOWN"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -276,8 +276,8 @@ Get started
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
-<section id="find-each-populations-centre" class="level2">
-<h2 class="anchored" data-anchor-id="find-each-populations-centre">2. Find each population’s centre</h2>
+<section id="find-each-populations-center" class="level2">
+<h2 class="anchored" data-anchor-id="find-each-populations-center">2. Find each population’s center</h2>
 <p>For each <code>Population</code>, compute the <strong>mean</strong> of PC1, PC2 and PC3. This is the population’s <em>centroid</em>. Leave the UNKNOWN out.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>centroids <span class="ot">&lt;-</span> pcs <span class="sc">|&gt;</span></span>

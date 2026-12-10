@@ -479,7 +479,7 @@ Astrocyte_1128      . .    .   </code></pre>
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Bonus: the neighbour graph
+Bonus: the neighbor graph
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -497,14 +497,14 @@ Astrocyte_160    1  126   39  240  148  214
 Astrocyte_233    2   25  104  160  201  164
 Astrocyte_370    3  283   55  130   44    7</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># What fraction of each nucleus's 14 neighbours (excluding itself) share its subclass?</span></span>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># What fraction of each nucleus's 14 neighbors (excluding itself) share its subclass?</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>same <span class="ot">&lt;-</span> <span class="fu">matrix</span>(meta<span class="sc">$</span>subclass[nn[, <span class="sc">-</span><span class="dv">1</span>]], <span class="at">nrow =</span> <span class="fu">nrow</span>(nn)) <span class="sc">==</span> meta<span class="sc">$</span>subclass</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(same), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 99.6</code></pre>
 </div>
 </div>
-<p>Each row of <code>nn</code> lists a nucleus and its nearest neighbours in 20-PC space. The first column is the nucleus itself. Almost every neighbour has the same subclass, so the graph already “knows” the cell types before any layout happens. Next week’s clustering methods (Louvain/Leiden) work directly on this graph.</p>
+<p>Each row of <code>nn</code> lists a nucleus and its nearest neighbors in 20-PC space. The first column is the nucleus itself. Almost every neighbor has the same subclass, so the graph already “knows” the cell types before any layout happens. Next week’s clustering methods (Louvain/Leiden) work directly on this graph.</p>
 </div>
 </div>
 </div>

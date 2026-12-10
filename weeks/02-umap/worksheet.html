@@ -235,11 +235,11 @@ Get started
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>expr[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="fu">c</span>(<span class="st">"P2RY12"</span>, <span class="st">"GFAP"</span>, <span class="st">"MBP"</span>)]</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(meta, subclass)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p><code>expr</code> holds log-normalised expression: one <strong>row per nucleus</strong> and one <strong>column per gene</strong> (about 2,000 highly variable genes). It’s the same layout as the lecture’s matrix. The dots are zeros. <code>meta</code> has one row per nucleus, in the same order, with its cell type (<code>subclass</code>), donor and the donor’s AD pathology.</p>
+<p><code>expr</code> holds log-normalized expression: one <strong>row per nucleus</strong> and one <strong>column per gene</strong> (about 2,000 highly variable genes). It’s the same layout as the lecture’s matrix. The dots are zeros. <code>meta</code> has one row per nucleus, in the same order, with its cell type (<code>subclass</code>), donor and the donor’s AD pathology.</p>
 </section>
 <section id="pca" class="level2">
 <h2 class="anchored" data-anchor-id="pca">1. PCA</h2>
-<p>Run PCA exactly as in the lecture (centred, not scaled), then make a scree plot of the first 30 PCs.</p>
+<p>Run PCA exactly as in the lecture (centered, not scaled), then make a scree plot of the first 30 PCs.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pca <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(<span class="fu">as.matrix</span>(expr), <span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale. =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>var_pct <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> pca<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(pca<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>)</span>
@@ -273,7 +273,7 @@ Get started
 </section>
 <section id="marker-genes" class="level2">
 <h2 class="anchored" data-anchor-id="marker-genes">3. Marker genes</h2>
-<p>In a new dataset you don’t get labels. You find each cluster’s identity from marker genes. Add the expression of the microglia marker <strong>P2RY12</strong> as a column and colour the map by it.</p>
+<p>In a new dataset you don’t get labels. You find each cluster’s identity from marker genes. Add the expression of the microglia marker <strong>P2RY12</strong> as a column and color the map by it.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cells <span class="ot">&lt;-</span> cells <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">P2RY12 =</span> expr[, <span class="st">"___"</span>])</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -311,7 +311,7 @@ Get started
 </section>
 <section id="donors-and-disease" class="level2">
 <h2 class="anchored" data-anchor-id="donors-and-disease">5. Donors and disease</h2>
-<p>First, check that no island is just one person. Colour by <code>donor_id</code> (there are too many donors for a legend, so it’s turned off).</p>
+<p>First, check that no island is just one person. Color by <code>donor_id</code> (there are too many donors for a legend, so it’s turned off).</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mg, <span class="fu">aes</span>(UMAP1, UMAP2, <span class="at">colour =</span> ___)) <span class="sc">+</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
@@ -332,7 +332,7 @@ Get started
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n_donors =</span> <span class="fu">n</span>(), <span class="at">mean_pct =</span> <span class="fu">round</span>(<span class="fu">mean</span>(pct), <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Q5.</strong> How does this supertype change with AD pathology? What does this table tell you that the UMAP couldn’t?</p>
-<p><strong>Bonus.</strong> Add <code>ret_nn = TRUE</code> to the <code>umap()</code> call from step 2 and look at <code>fit$nn$euclidean$idx</code>. Each row lists a nucleus’s 15 nearest neighbours: this is the graph UMAP built before drawing anything. What fraction of each nucleus’s neighbours have the same <code>subclass</code>? Next week, clustering methods work directly on this graph.</p>
+<p><strong>Bonus.</strong> Add <code>ret_nn = TRUE</code> to the <code>umap()</code> call from step 2 and look at <code>fit$nn$euclidean$idx</code>. Each row lists a nucleus’s 15 nearest neighbors: this is the graph UMAP built before drawing anything. What fraction of each nucleus’s neighbors have the same <code>subclass</code>? Next week, clustering methods work directly on this graph.</p>
 <hr>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
