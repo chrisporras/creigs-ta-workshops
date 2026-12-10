@@ -1,7 +1,8 @@
 # CREiGS TA modules: revamp roadmap
 
-Status as of 2026-12-03: **Weeks 1 and 2 built and published** (see the progress list at the end).
-Background is in `CLAUDE.md`.
+Status as of 2026-12-10: **Weeks 1 and 2 built and published. Week 3 (KNN networks) is next**: see
+section 6 for its plan and the first steps of the next session. The progress list is at the end.
+Background, and the step-by-step pattern for building a week, are in `CLAUDE.md`.
 
 ## 1. New repo and framework
 
@@ -51,7 +52,7 @@ Fixes to the legacy Rmd:
 
 | Weeks | Reusable legacy material | Gap / idea |
 |---|---|---|
-| 3–5 KNN, Louvain/Leiden, integration | none | New. Idea: build a KNN graph on the 1000 Genomes PCs, then cluster with Leiden, and ask whether the clusters match population labels. Treat batch as "ancestry" to motivate integration. |
+| 3–5 KNN, Louvain/Leiden, integration | none | New. (Updated 2026-12-10.) Continue with the week 2 SEA-AD nuclei, not 1000 Genomes: week 3 builds the kNN graph on the same 20 PCs, week 4 clusters it with Louvain/Leiden and compares the clusters with the SEA-AD labels, and week 5 treats donors as the "batch" to motivate integration. See section 6. |
 | 6–8 stats, GLMs, MAST | stat-gen and biostats decks (linear regression, p-values); R crash course; dream/variancePartition tutorial and LMM deck | Update dream for pseudobulk scRNA DE (mixed models as an extension beyond MAST). Recycle the crash-course regression exercises as a warm-up. |
 | 9–11 public data / careers | none | New. Pull a Tabula Sapiens / CELLxGENE subset, then do a guided re-analysis mini-project. |
 
@@ -74,6 +75,60 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 4. Port the crash course into `setup`/week 0.
 5. Draft weeks 3–5 next. They are the largest gap.
 
+## 6. Week 3: K-nearest neighbor networks (next session)
+
+The schedule (`../CREiGS_Online_Schedule.pdf`) lists weeks 3–5 as **K-nearest neighbor networks**,
+**Louvain & Leiden clustering** and **data integration**, each covering application, theory and
+implementation in R. Week 3 is the KNN lecture.
+
+### Before building: get the lecture
+The week 3 lecture zip is **not in `../lecture-materials/` yet** (only weeks 1–2 are). Ask the TA for it,
+then follow step 1 of "Building a new week" in `CLAUDE.md`: extract it, review it, and write
+`weeks/03-knn/LECTURE_ALIGNMENT.md`. The proposals below are drafts until that review is done. In
+particular, check whether the lecture treats KNN as a **classifier** (predict a label from the k nearest
+labeled points), as a **graph** (the network that clustering and UMAP use), or both, and which R
+packages and settings its code uses.
+
+### Proposed angle (to confirm against the lecture and with the TA)
+Week 2 already sets this up. The explore page says UMAP builds "its neighbor graph from all 20 PCs", and
+the worksheet bonus (`ret_nn = TRUE`) ends with "Next week, clustering methods work directly on this
+graph." Week 3 makes that graph the subject, on the **same SEA-AD nuclei and the same 20 PCs**, so students
+already know the cells and the story (microglia, the monocyte and T-cell islands, GPNMB-high microglia, AD).
+
+Candidate pieces, to cut, reframe or keep after the lecture review:
+- **See the graph.** Draw each nucleus's k nearest-neighbor edges on top of the week 2 UMAP, so students
+  see what UMAP was built from. Edges that jump between distant islands are worth asking about.
+- **KNN label transfer.** Hide the labels for some nuclei and predict each one from its k neighbors' labels,
+  as in reference mapping (Azimuth or Seurat `TransferData`). Vary k and look at the accuracy and the
+  confusion matrix: which cell types get mixed up?
+- **Uncertain cells.** Nuclei whose neighbors disagree: are they transitional states, doublets, or a sign
+  that k is too small or too large? This connects back to the GPNMB-high "state vs. cell type" question.
+- **Donor mixing, a preview of week 5.** What fraction of each nucleus's neighbors come from the same donor?
+  This is a simple version of the kBET/LISI idea, and it sets up integration.
+- **Our study.** The preprint's clusters came from a kNN graph on batch-corrected PCs (Methods). Show where
+  k and the PCs entered our real pipeline.
+- **The UNKNOWN, revisited (optional).** Week 1 placed an unknown person among populations. Here we
+  classify an "unknown" nucleus by its neighbors, in the same guess-then-reveal style.
+
+### Data
+Probably **no new download**: reuse `weeks/02-umap/data/` (`expr_brain.rds`, `expr_microglia.rds`, metadata
+and the PCA settings). Any precomputed neighbor indices or edge lists for the explore page go in
+`weeks/03-knn/data/`, written by a `data-raw/03-*.R` script that starts from the week 2 files. Neighbor
+search: `uwot`'s `ret_nn` (already installed, and what week 2 used) unless the lecture uses another package
+(`FNN`, `RANN`, `BiocNeighbors`, `dbscan`). Match the lecture.
+
+### Deliverables (same pattern as week 2)
+`weeks/03-knn/` with `PLAN.md`, `index.qmd`, `worksheet.qmd`, `solutions.qmd` and `data/`;
+`R/knn_plots.R`; `data-raw/03-*.R`; a local deck in `slides/03-knn/` (`build_deck.py`, `PRESENTER_GUIDE.md`,
+`CHANGES.md`, `img/`, a QR code to `weeks/03-knn/`); and a navbar entry. The current "Weeks 1–2" menu
+probably becomes a separate "Weeks 3–5: KNN, clustering & integration" menu.
+
+### Open questions for the TA
+1. Does week 3 continue the week 2 SEA-AD data (proposed), or use a new dataset?
+2. Classifier, graph or both, depending on what the lecture emphasizes?
+3. Is there a week 3 deck, and about 20 minutes like week 2?
+4. Should weeks 3–5 share one evolving dataset and story, as proposed in section 3?
+
 ## Progress
 
 - [x] Repo scaffold: Quarto site, `.Rproj`, `here`-based paths, `freeze: auto`
@@ -90,3 +145,9 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
 - [x] Week 2 pushed and published (2026-12-03); worksheet verified against the live GitHub URLs
 - [ ] Week 2: check the deck by eye in Google Slides and test the QR code on a phone
 - [ ] ~~`data-raw/` script for 1000 Genomes PCs~~ (dropped with the week 2 change; optional for a later week)
+- [x] American English throughout the site (2026-12-10, PR #1)
+- [x] Week 2 Step 4: monocyte (VCAN, FCN1) and T-cell (CD247, THEMIS, BCL11B) markers added to the microglia dropdown, backing audit claim 1 (2026-12-10, PR #1, published)
+- [x] `CLAUDE.md` "Building a new week" checklist and week 3 plan (section 6) written (2026-12-10)
+- [ ] Week 3: get the lecture zip into `../lecture-materials/` and write `LECTURE_ALIGNMENT.md`
+- [ ] Week 3: agree on the angle with the TA (open questions in section 6), then write `weeks/03-knn/PLAN.md`
+- [ ] Week 3: data, explore page, worksheet, solutions, deck, publish
