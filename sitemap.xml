@@ -1,35 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/02-umap/worksheet.html</loc>
-    <lastmod>2026-12-04T01:50:17.666Z</lastmod>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/03-knn/worksheet.html</loc>
+    <lastmod>2026-12-10T18:48:04.269Z</lastmod>
   </url>
   <url>
-    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/02-umap/index.html</loc>
-    <lastmod>2026-12-10T17:41:34.101Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/01-pca/solutions.html</loc>
-    <lastmod>2026-12-04T01:49:59.655Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chrisporras.github.io/creigs-ta-workshops/setup.html</loc>
-    <lastmod>2026-12-04T01:49:59.654Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chrisporras.github.io/creigs-ta-workshops/index.html</loc>
-    <lastmod>2026-12-04T01:49:59.653Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/01-pca/index.html</loc>
-    <lastmod>2026-12-04T01:50:17.652Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/01-pca/worksheet.html</loc>
-    <lastmod>2026-12-04T01:50:17.648Z</lastmod>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/03-knn/index.html</loc>
+    <lastmod>2026-12-10T18:46:04.649Z</lastmod>
   </url>
   <url>
     <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/02-umap/solutions.html</loc>
-    <lastmod>2026-12-04T01:50:17.697Z</lastmod>
+    <lastmod>2026-12-10T18:29:13.135Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/01-pca/worksheet.html</loc>
+    <lastmod>2026-12-10T18:29:13.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/01-pca/index.html</loc>
+    <lastmod>2026-12-10T18:29:13.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/index.html</loc>
+    <lastmod>2026-12-10T18:29:13.069Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/setup.html</loc>
+    <lastmod>2026-12-10T18:29:13.069Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/01-pca/solutions.html</loc>
+    <lastmod>2026-12-10T18:29:13.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/02-umap/index.html</loc>
+    <lastmod>2026-12-10T18:29:13.135Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/02-umap/worksheet.html</loc>
+    <lastmod>2026-12-10T18:29:13.135Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chrisporras.github.io/creigs-ta-workshops/weeks/03-knn/solutions.html</loc>
+    <lastmod>2026-12-10T18:48:36.253Z</lastmod>
   </url>
 </urlset>
