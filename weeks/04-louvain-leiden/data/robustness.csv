@@ -1,0 +1,25 @@
+data,k,method,seed,n_clusters,sex_splits
+real,15,Louvain,1,20,Chandelier; L5 ET; L6b; OPC
+real,15,Louvain,2,20,Chandelier; L5 ET; L6b; OPC
+real,15,Louvain,3,19,Chandelier; L5 ET; L6b; OPC
+real,15,Leiden,1,21,Chandelier; L5 ET; L6b; OPC
+real,15,Leiden,2,20,Chandelier; L5 ET; L6b; OPC
+real,15,Leiden,3,20,Chandelier; L5 ET; L6b; OPC
+real,30,Louvain,1,14,Chandelier
+real,30,Louvain,2,14,Chandelier
+real,30,Louvain,3,14,Chandelier
+real,30,Leiden,1,14,Chandelier
+real,30,Leiden,2,14,Chandelier
+real,30,Leiden,3,14,Chandelier
+nosex,15,Louvain,1,14,
+nosex,15,Louvain,2,15,
+nosex,15,Louvain,3,16,
+nosex,15,Leiden,1,15,
+nosex,15,Leiden,2,14,
+nosex,15,Leiden,3,15,
+nosex,30,Louvain,1,14,
+nosex,30,Louvain,2,14,
+nosex,30,Louvain,3,13,
+nosex,30,Leiden,1,14,
+nosex,30,Leiden,2,14,
+nosex,30,Leiden,3,14,

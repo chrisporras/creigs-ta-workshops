@@ -1,0 +1,8 @@
+view,n_clusters,modularity,ari_subclass,ari_supertype
+louvain_0.1,11,0.902,0.967,0.806
+leiden_0.1,11,0.902,0.967,0.806
+leiden_0.5,13,0.909,0.909,0.753
+leiden_1,21,0.914,0.757,0.695
+leiden_2,24,0.912,0.689,0.708
+nosex_0.1,10,0.898,0.993,0.783
+nosex_1,16,0.909,0.851,0.798

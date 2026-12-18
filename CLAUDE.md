@@ -68,6 +68,24 @@ Work through these in order. `ROADMAP.md` has the status and the plan for the ne
 - Same-donor teaser (Step 6): the page compares neighbors **within a supertype** (16% vs. about 3% by chance); worksheet Bonus B uses all neighbors (16.0% vs. 1.7%). Donor effects are left for week 5 (integration).
 - Deck (local only): `slides/03-knn/` holds `Name_that_nucleus.pptx`, `build_deck.py`, `CHANGES.md`, `PRESENTER_GUIDE.md`, `img/` and the QR code.
 
+## Week 4 clustering data: things that aren't obvious
+
+- `data-raw/04-clustering.R` downloads nothing: it reads the week 2 **whole-brain** files and writes CSVs to
+  `weeks/04-louvain-leiden/data/`, then sources `data-raw/04-slide_figures.R` (local slide figures). It runs for about a minute (three PCAs).
+- Week 4 adds **`igraph`**, the first new package since week 2. Leiden must be called with `objective_function = "modularity"`,
+  because igraph's default is CPM. `set.seed(42)` comes right before every clustering call in the script, worksheet and solutions.
+- Load `igraph` **last** in student code: it masks `simplify()` and `compare()` as the worksheet needs.
+- Clusters are **named** after their most common cell type, with a, b, c by size (`name_clusters()`), because igraph's cluster
+  numbers are arbitrary. `cluster_color()` in `R/cluster_plots.R` reads those names.
+- The sex splits (Chandelier, OPC, L5 ET, L6b, part of Sst Chodl) appear at k = 15 and resolution 1 with both methods and every seed tried;
+  at k = 30 only Chandelier still splits (`robustness.csv`).
+- The map is week 2's UMAP, which includes the sex genes, so male and female halves are visible on it.
+- The shuffled control permutes each gene separately with `set.seed(1)`.
+- TA preference: student pages and slides don't say what the lecture did or didn't cover.
+- In `build_deck.py`, resize placeholders with `set_width()`. Setting only `.width` gives them a height of 0.
+- Deck (local only): `slides/04-louvain-leiden/` holds `New_cell_type_or_new_donor.pptx`, `build_deck.py`, `CHANGES.md`,
+  `PRESENTER_GUIDE.md`, `img/` and the QR code.
+
 ## Commands
 
 ```sh
@@ -78,6 +96,7 @@ quarto preview
 quarto publish gh-pages
 Rscript data-raw/01-pca_from_legacy.R ../legacy/repos/creigs_ta_2023/kennewick-pca/data   # regenerate week 1 data
 Rscript data-raw/03-knn.R              # regenerate week 3 data (reads the week 2 files)
+Rscript data-raw/04-clustering.R       # regenerate week 4 data (reads the week 2 files)
 ~/.venvs/creigs/bin/python -I slides/03-knn/build_deck.py   # rebuild a week's deck and CHANGES.md
 ```
 

@@ -1,0 +1,28 @@
+view,subclass,n_parts,sex,supertype,ADNC,donors
+louvain_0.1,VLMC,2,0.02,0.99,0.05,74
+leiden_0.1,VLMC,2,0.02,0.99,0.05,74
+leiden_0.5,VLMC,2,0.02,0.99,0.05,74
+leiden_0.5,L5 ET,2,0.99,NA,0.23,74
+leiden_0.5,Chandelier,2,0.99,0.11,0.13,74
+leiden_1,OPC,2,0.97,0.03,0.12,71
+leiden_1,Endothelial,2,0.11,NA,0.14,70
+leiden_1,VLMC,2,0.02,0.99,0.05,74
+leiden_1,L5 ET,4,0.99,NA,0.14,74
+leiden_1,L6b,3,0.99,0.52,0.24,70
+leiden_1,Chandelier,2,0.99,0.11,0.13,74
+leiden_1,Sst Chodl,3,0.69,0.73,0.09,70
+leiden_2,Astrocyte,2,0.12,0.83,0.08,74
+leiden_2,Oligodendrocyte,2,0.93,0.17,0.15,69
+leiden_2,OPC,2,0.97,0.03,0.12,71
+leiden_2,Endothelial,2,0.12,NA,0.15,70
+leiden_2,VLMC,2,0.02,0.99,0.05,74
+leiden_2,L5 ET,4,0.99,NA,0.14,74
+leiden_2,L6b,4,0.99,0.52,0.21,70
+leiden_2,Chandelier,2,0.99,0.11,0.13,74
+leiden_2,Sst Chodl,3,0.69,0.73,0.09,70
+nosex_1,Astrocyte,2,0.16,0.86,0.08,74
+nosex_1,Endothelial,2,0.11,NA,0.14,70
+nosex_1,VLMC,2,0.02,0.99,0.05,74
+nosex_1,L5 ET,2,0.03,NA,0.06,74
+nosex_1,L6b,2,0.04,0.86,0.04,70
+nosex_1,Sst Chodl,2,0.02,0.7,0.09,70

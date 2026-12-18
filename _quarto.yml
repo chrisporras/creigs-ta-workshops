@@ -31,6 +31,10 @@ website:
             text: "Week 3: kNN & label transfer explorer"
           - href: weeks/03-knn/worksheet.qmd
             text: "Week 3: coding worksheet"
+          - href: weeks/04-louvain-leiden/index.qmd
+            text: "Week 4: clustering explorer"
+          - href: weeks/04-louvain-leiden/worksheet.qmd
+            text: "Week 4: coding worksheet"
 
 format:
   html:
