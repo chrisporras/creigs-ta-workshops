@@ -1,8 +1,8 @@
 # CREiGS TA modules: revamp roadmap
 
-Status as of 2026-12-10: **Weeks 1 and 2 built and published. Week 3 (kNN networks) is built and
-published** (plan in `weeks/03-knn/PLAN.md`). Week 4 (Louvain & Leiden clustering) is next,
-with the `/build-week` skill: see section 7 and the workspace `CLAUDE.md`. The progress list is at the end.
+Status as of 2026-12-18: **Weeks 1–4 are built and published** (week 4 plan in `weeks/04-louvain-leiden/PLAN.md`).
+Week 5 (data integration) is next, with the `/build-week` skill: see section 8 and the workspace `CLAUDE.md`.
+The progress list is at the end.
 Background, and the step-by-step pattern for building a week, are in `CLAUDE.md`.
 
 ## 1. New repo and framework
@@ -143,9 +143,11 @@ probably becomes a separate "Weeks 3–5: KNN, clustering & integration" menu.
 3. Is there a week 3 deck, and about 20 minutes like week 2?
 4. Should weeks 3–5 share one evolving dataset and story, as proposed in section 3?
 
-## 7. Week 4: Louvain & Leiden clustering (next session)
+## 7. Week 4: Louvain & Leiden clustering
 
-Not started. **First step:** the TA adds `Week 4 - *.zip` to `../lecture-materials/` (not there yet), then
+**Done (2026-12-18).** Kept for the record; the built plan is `weeks/04-louvain-leiden/PLAN.md` (decision 8).
+
+Before the build: **first step,** the TA adds `Week 4 - *.zip` to `../lecture-materials/` (not there yet), then
 run `/build-week 4` from the workspace. The skill digests the lecture and pitches angles; nothing below is
 agreed.
 
@@ -160,6 +162,18 @@ Hooks already planted in week 3, to pick up or drop after the lecture review:
 Package check (2026-12-10): `igraph`, `leiden`, `bluster` and `Seurat` are **not installed** in
 `~/R/library`. Match whatever the lecture's code uses (likely `igraph::cluster_louvain` /
 `cluster_leiden`), and tell students in the worksheet's "Get started" tip if it is a new install.
+
+## 8. Week 5: data integration (next session)
+
+Not started. **First step:** the TA adds `Week 5 - *.zip` to `../lecture-materials/`, then run `/build-week 5`.
+Nothing below is agreed.
+
+Hooks already planted, to pick up or drop after the lecture review:
+- Week 4 removed 8 genes by hand to undo a donor-sex split. What do you do when you can't name the genes?
+- Week 4's Discuss section asks how you'd notice a donor or lab difference that nobody had recorded.
+- Week 3's teaser: about 16% of a nucleus's same-supertype neighbors come from its own donor, vs. about 3% by chance. Is that a
+  batch effect or biology?
+- Week 4's theme carries over: integration can also remove real biology, such as sex or disease.
 
 ## Progress
 
@@ -188,4 +202,7 @@ Package check (2026-12-10): `igraph`, `leiden`, `bluster` and `Seurat` are **not
 - [x] `CLAUDE.md` week 3 data notes, `ROADMAP` section 7 (week 4 hooks), workspace `CLAUDE.md` status (2026-12-10)
 - [x] Week 4: lecture digested, angle agreed, `PLAN.md` approved (2026-12-18)
 - [x] Week 4: data, explore page, worksheet, solutions, deck and presenter guide built (2026-12-18)
-- [ ] Week 4: TA review, then publish
+- [x] Week 4: TA review, pushed (PR #7), published (2026-12-18); worksheet verified against the live GitHub URLs
+- [ ] Week 4: check the deck by eye in Google Slides and the explore page on a phone
+- [ ] Weeks 2 and 3 decks: some text boxes have a saved height of 0 (week 2 slides 8–9; week 3 slides 3, 6, 7, 10); check them in Google Slides
+- [ ] Week 5: lecture zip from the TA, then `/build-week 5`

@@ -1,6 +1,6 @@
 # Week 4 plan: new cell type, or just a new donor?
 
-Status: **approved and built 2026-12-18, waiting for the TA's review** (not published yet). Not rendered on the site.
+Status: **built and published 2026-12-18** (explore page, worksheet, solutions, deck). Not rendered on the site.
 The comparison with the faculty lecture is in the local, untracked `LECTURE_ALIGNMENT.md`.
 
 ## The idea
@@ -127,5 +127,4 @@ and home-page links, `igraph` added to `setup.qmd`, and the local deck folder wi
 
 ## Still to do
 
-- [ ] TA review, then publish
 - [ ] Check the deck by eye in Google Slides and the explore page on a phone
