@@ -8,8 +8,10 @@ You only need this for the **worksheets**. The explore pages work in any web bro
 2. In the RStudio console, run:
 
 ```r
-install.packages(c("tidyverse", "plotly", "uwot"))
+install.packages(c("tidyverse", "plotly", "uwot", "igraph"))
 ```
+
+   If you set up R before week 4, you only need to add `install.packages("igraph")`.
 
 3. Download the week's worksheet (link on its page), open it in RStudio, and run the chunks from top to bottom.
    The worksheets read their data straight from the web, so you don't need to download data files or fix any paths.

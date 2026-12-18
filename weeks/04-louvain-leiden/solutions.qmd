@@ -1,0 +1,208 @@
+---
+title: "Week 4 worksheet: solutions"
+---
+
+::: {.callout-warning}
+## Spoilers ahead: try the worksheet first
+This isn't graded. The point is the reasoning you do along the way. Work through the
+[worksheet](worksheet.qmd) yourself, or at least have a go at each question, before opening the answers
+below. Each answer is folded, so you can check one step at a time.
+
+Your cluster **numbers** may differ from these if your version of `igraph` is different. What matters is which
+nuclei are grouped together.
+:::
+
+::: {.callout-note collapse="true"}
+## 0. Load the data
+```{r}
+library(tidyverse)
+library(Matrix)   # sparse matrices; load it before reading the data
+library(FNN)      # nearest neighbors (installed with uwot)
+library(igraph)   # graphs and clustering; load it last
+
+# the worksheet reads the same files from GitHub
+expr <- as.matrix(readRDS(here::here("weeks/02-umap/data/expr_brain.rds")))
+meta <- read_csv(here::here("weeks/02-umap/data/meta_brain.csv"), show_col_types = FALSE)
+umap_xy <- read_csv(here::here("weeks/02-umap/data/umap_brain.csv"), show_col_types = FALSE)   # week 2's map, for plotting
+
+# Same PCA as weeks 2 and 3: centered, not scaled, keep 20 PCs. This can take a minute or so.
+pcs <- prcomp(expr, center = TRUE, scale. = FALSE, rank. = 20)$x
+dim(pcs)
+count(meta, subclass)
+```
+`r format(nrow(pcs), big.mark = ",")` nuclei × 20 PCs, with 300 nuclei from each of 10 cell types.
+:::
+
+::: {.callout-note collapse="true"}
+## 1. Build the graph and cluster it
+```{r}
+make_graph <- function(pcs, k = 15) {
+  nn <- get.knn(pcs, k = k)$nn.index
+  edges <- cbind(rep(1:nrow(pcs), times = k), as.vector(nn))
+  simplify(graph_from_edgelist(edges, directed = FALSE))
+}
+g <- make_graph(pcs, k = 15)
+g
+```
+```{r}
+run_louvain <- function(g, resolution) {
+  set.seed(42)
+  as.integer(membership(cluster_louvain(g, resolution = resolution)))
+}
+run_leiden <- function(g, resolution) {
+  set.seed(42)
+  as.integer(membership(cluster_leiden(g, objective_function = "modularity", resolution = resolution)))
+}
+
+louvain_low <- run_louvain(g, resolution = 0.1)
+leiden_low  <- run_leiden(g, resolution = 0.1)
+
+n_distinct(louvain_low)
+n_distinct(leiden_low)
+table(louvain_low, leiden_low)
+```
+**Q1.** Louvain finds `r n_distinct(louvain_low)` clusters and Leiden finds `r n_distinct(leiden_low)`. In the table, every row and
+column has a single non-zero entry, so the two methods put the nuclei into exactly the same groups (the cluster numbers are arbitrary).
+That's common when the groups are well separated.
+:::
+
+::: {.callout-note collapse="true"}
+## 2. Compare with the cell types
+```{r}
+table(meta$subclass, leiden_low)
+
+ari <- function(a, b) compare(as.integer(factor(a)), as.integer(factor(b)), method = "adjusted.rand")
+ari(leiden_low, meta$subclass)
+
+ggplot(umap_xy, aes(UMAP1, UMAP2, color = factor(leiden_low))) +
+  geom_point(size = 0.5) +
+  labs(color = "Cluster") +
+  theme_minimal()
+```
+```{r}
+split_type <- meta$subclass == "VLMC"
+table(meta$supertype[split_type], leiden_low[split_type])
+```
+**Q2.** **VLMC** is split. The ARI is `r round(ari(leiden_low, meta$subclass), 2)`, so the clusters match the cell types almost
+perfectly otherwise. The two VLMC clusters follow SEA-AD's finer labels: one holds nearly all the `VLMC_1` nuclei and the
+other nearly all the `VLMC_2` nuclei. This split found a distinction that SEA-AD's authors also made.
+:::
+
+::: {.callout-note collapse="true"}
+## 3. Turn up the resolution
+```{r}
+leiden_high <- run_leiden(g, resolution = 1)
+n_distinct(leiden_high)
+ari(leiden_high, meta$subclass)
+table(meta$subclass, leiden_high)
+```
+**Q3.** There are `r n_distinct(leiden_high)` clusters, and the ARI with the cell types falls to
+`r round(ari(leiden_high, meta$subclass), 2)`. Chandelier, OPC, L5 ET, L6b and Sst Chodl broke into large pieces, and a small group
+left the Endothelial cells. VLMC is still in its two pieces. Astrocytes, microglia and oligodendrocytes stayed whole.
+:::
+
+::: {.callout-note collapse="true"}
+## 4. Find the culprit
+```{r}
+chandelier <- meta$subclass == "Chandelier"
+table(leiden_high[chandelier])
+
+for (column in c("supertype", "ADNC", "cognitive_status", "age_group", "APOE4", "sex")) {
+  cat("\n", column, "\n")
+  print(table(cluster = leiden_high[chandelier], meta[[column]][chandelier]))
+}
+```
+**Q4.** **Sex.** One cluster is almost all female and the other is all male:
+`r sum(apply(table(leiden_high[chandelier], meta$sex[chandelier]), 1, min))` of the `r sum(chandelier)` nuclei is on the "wrong" side. Every other
+column is a mixture in both clusters. Here's the same table for OPC, which has the same explanation:
+```{r}
+opc <- meta$subclass == "OPC"
+table(cluster = leiden_high[opc], meta$sex[opc])
+```
+L5 ET and L6b are also divided by sex, and so is part of Sst Chodl.
+:::
+
+::: {.callout-note collapse="true"}
+## 5. Check the genes
+```{r}
+two <- names(sort(table(leiden_high[chandelier]), decreasing = TRUE))[1:2]
+mean_1 <- colMeans(expr[chandelier & leiden_high == two[1], ])
+mean_2 <- colMeans(expr[chandelier & leiden_high == two[2], ])
+difference <- sort(mean_1 - mean_2)
+
+head(difference, 8)   # higher in the second cluster
+tail(difference, 8)   # higher in the first cluster
+```
+**Q5.** In one direction the top gene by far is **XIST**, on the **X** chromosome. Cells with two X chromosomes use it to switch one
+of them off. In the other direction the top genes (TTTY14, USP9Y, UTY, NLGN4Y) are on the **Y** chromosome. After those, the
+differences are tiny. The genes tell you about the donor's chromosomes, not about a type of neuron.
+:::
+
+::: {.callout-note collapse="true"}
+## 6. Take those genes out and recluster
+```{r}
+sex_genes <- c("XIST", "UTY", "TTTY14", "USP9Y", "NLGN4Y", "PRKY", "PCDH11Y", "LINC00278")
+keep <- !(colnames(expr) %in% sex_genes)
+sum(!keep)   # how many genes we're removing
+
+pcs_nosex    <- prcomp(expr[, keep], center = TRUE, scale. = FALSE, rank. = 20)$x
+g_nosex      <- make_graph(pcs_nosex, k = 15)
+leiden_nosex <- run_leiden(g_nosex, resolution = 1)
+
+n_distinct(leiden_nosex)
+table(meta$subclass, leiden_nosex)
+
+# Percent of each cluster that comes from female donors, before and after
+round(100 * tapply(meta$sex == "female", leiden_high, mean))
+round(100 * tapply(meta$sex == "female", leiden_nosex, mean))
+```
+**Q6.** The number of clusters drops from `r n_distinct(leiden_high)` to `r n_distinct(leiden_nosex)`, and no cluster is all male or all
+female any more. The Chandelier and OPC splits are **gone**. The VLMC split is **still there**, as you'd hope for a real difference.
+L6b goes from three pieces to two. Compare them with the known supertypes:
+```{r}
+l6b <- meta$subclass == "L6b"
+table(meta$supertype[l6b], leiden_nosex[l6b])
+```
+Most of `L6b_6` is now in one cluster, and L6b_1 to L6b_4 are all in the other. The sex signal had been hiding this. Astrocytes also now split
+into two groups. New clusters like these need the same questions: which supertypes, which donors, which genes?
+
+Removing the genes would be a **bad** idea if you were studying sex differences, or checking for mislabeled samples (XIST and
+Y genes are a handy way to check that a sample's recorded sex matches its data). It also doesn't remove every effect of sex, only these genes.
+:::
+
+::: {.callout-note collapse="true"}
+## Bonus A: a control with nothing in it
+```{r}
+set.seed(1)
+shuffled <- apply(expr, 2, sample)
+g_shuffled <- make_graph(prcomp(shuffled, center = TRUE, scale. = FALSE, rank. = 20)$x)
+n_distinct(run_leiden(g_shuffled, 0.1))
+n_distinct(run_leiden(g_shuffled, 1))
+
+two_seeds <- function(g) {   # how well do two runs with different seeds agree?
+  runs <- lapply(c(1, 2), function(seed) {
+    set.seed(seed)
+    membership(cluster_leiden(g, objective_function = "modularity", resolution = 1))
+  })
+  ari(runs[[1]], runs[[2]])
+}
+two_seeds(g)
+two_seeds(g_shuffled)
+```
+At resolution 0.1 the shuffled data stays in one cluster, but at resolution 1 Leiden finds `r n_distinct(run_leiden(g_shuffled, 1))`, even though there's
+nothing to find. Two runs with different seeds agree well for the real data (ARI `r round(two_seeds(g), 2)`) and much less for the shuffled data
+(`r round(two_seeds(g_shuffled), 2)`). So rerunning with another seed is a quick, useful check. It wouldn't have caught the sex
+clusters, though: those come back every time.
+:::
+
+::: {.callout-note collapse="true"}
+## Bonus B: more neighbors
+```{r}
+leiden_k30 <- run_leiden(make_graph(pcs, k = 30), resolution = 1)
+n_distinct(leiden_k30)
+table(paste(meta$subclass, meta$sex), leiden_k30)
+```
+With k = 30 there are only `r n_distinct(leiden_k30)` clusters, and only the **Chandelier** cells still split by sex. With more neighbors,
+each nucleus also links to nuclei from the other sex, which joins the two halves together. So the same question can get a different answer
+when you change k, not just the resolution. A split that comes and goes deserves a closer look before you name it.
+:::

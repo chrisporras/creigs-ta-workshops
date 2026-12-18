@@ -1,0 +1,252 @@
+---
+title: "New cell type, or just a new donor? Clustering brain cells"
+subtitle: "Week 4 · TA session activity"
+execute:
+  echo: false
+---
+
+```{r setup}
+source(here::here("R/cluster_plots.R"))
+br <- load_umap_data("brain")
+cd <- load_cluster_data()
+cl <- cd$clusters
+stopifnot(identical(cl$cell_id, br$cell_id))
+S <- function(view, col) cd$summary[[col]][cd$summary$view == view]
+V <- function(v, type, col) sprintf("%.2f", cd$drivers[[col]][cd$drivers$view == v & cd$drivers$subclass == type])
+n_sex <- function(cluster, s, view = "leiden_1") sum(cl[[view]] == cluster & br$sex == s)
+n_in <- function(cluster, view = "leiden_1") sum(cl[[view]] == cluster)
+ctl <- function(d, r, col) cd$control[[col]][cd$control$data == d & cd$control$resolution == r]
+mk <- function(cluster, gene, col = "pct") cd$markers[[col]][cd$markers$cluster == cluster & cd$markers$gene == gene]
+vs <- table(br$supertype[br$subclass == "VLMC"], cl$leiden_0.1[br$subclass == "VLMC"])
+comma <- function(x) format(x, big.mark = ",")
+```
+
+In week 3 you named nuclei by looking at their neighbors' labels. This week there are **no labels to copy**.
+**Clustering** looks only at the neighbor graph and asks: which cells form tight groups? **Louvain** and **Leiden**
+are two of the most widely used ways to do it in single-cell research.
+
+We'll cluster `r comma(nrow(br))` nuclei from **10 very different brain cell types** in the SEA-AD atlas: neurons,
+support cells, immune cells and blood-vessel cells. Because SEA-AD has already labeled them, we can check the
+clusters against known answers. Then we'll find some "new" clusters and work out what they really are.
+
+::: {.callout-tip}
+## How to use these plots
+- **Hover** over any point to see the nucleus's cluster, SEA-AD labels, donor and the donor's AD pathology.
+- Use the **buttons** above a plot to switch between versions of it.
+- **Drag** to zoom in; **double-click** to reset.
+- Clusters are named after their most common cell type. If a cell type is split, its pieces are called **a**,
+  **b**, **c** and so on.
+:::
+
+## Step 1: From neighbors to clusters
+
+This is the week 2 brain map. We linked every nucleus to its 15 nearest neighbors in 20 PCs, just like last week,
+and gave that graph to Louvain and Leiden. Their main setting is the **resolution**: a low value gives a few big
+clusters, a high value gives many small ones. Here it's low (0.1).
+
+```{r map-methods}
+plot_cluster_map(br, list("SEA-AD labels" = br$subclass, "Louvain" = cl$louvain_0.1, "Leiden" = cl$leiden_0.1))
+```
+
+**Do the clusters match the cell types? Can you find the one cell type that got split?**
+
+::: {.callout-important collapse="true"}
+## Reveal: almost a perfect match
+Both methods find **`r S("leiden_0.1", "n_clusters")` clusters**, and here they put every nucleus in the same
+groups. Those clusters match the 10 SEA-AD cell types closely. One way to score the match is the
+**adjusted Rand index (ARI)**: 1 means two groupings are identical, and 0 means they agree no more than chance.
+Here it's **`r sprintf("%.2f", S("leiden_0.1", "ari_subclass"))`**.
+
+The extra cluster comes from **VLMC**, cells found around blood vessels, which split in two. That split is
+meaningful. SEA-AD divides VLMC into finer **supertypes**, and the two clusters follow them:
+`r vs["VLMC_2", "VLMC a"]` of the `r sum(vs["VLMC_2", ])` VLMC_2 nuclei land in one, and
+`r vs["VLMC_1", "VLMC b"]` of the `r sum(vs["VLMC_1", ])` VLMC_1 nuclei land in the other. The algorithm never saw a label.
+:::
+
+## Step 2: Turn up the resolution
+
+Are there more subtypes hiding in there? Raise the resolution and see what breaks apart.
+
+```{r map-resolution}
+res_views <- list("0.1" = cl$leiden_0.1, "0.5" = cl$leiden_0.5, "1" = cl$leiden_1, "2" = cl$leiden_2)
+plot_cluster_map(br, setNames(res_views, paste("Resolution", names(res_views))))
+```
+
+This table counts the pieces each cell type is in. (Pieces with fewer than 15 nuclei are left out.)
+
+```{r pieces}
+plot_pieces(count_pieces(br, res_views), names(res_views))
+```
+
+**Which cell types break apart first? Which never do?** At resolution 1, a common default, we have
+**`r S("leiden_1", "n_clusters")` clusters** from 10 cell types. Have we discovered 11 new subtypes?
+
+## Step 3: Who's in the new clusters?
+
+Look at **Chandelier cells**, a rare kind of inhibitory neuron. At resolution 1 they form two clusters,
+**Chandelier a** (`r n_in("Chandelier a")` nuclei) and **Chandelier b** (`r n_in("Chandelier b")`). If you were
+writing a paper, it would be tempting to announce two subtypes.
+
+Before you do, check what else differs between them. Click through the properties below.
+
+```{r makeup}
+i <- cl$leiden_1 %in% c("Chandelier a", "Chandelier b")
+plot_split_makeup(br[i, ], cl$leiden_1[i],
+                  c("Known supertype" = "supertype", "AD pathology" = "ADNC", "Age group" = "age_group", "Sex" = "sex"))
+```
+
+**Which property separates the two clusters?**
+
+::: {.callout-important collapse="true"}
+## Reveal: they're men and women
+**Sex.** Chandelier a has `r n_sex("Chandelier a", "female")` nuclei from female donors and
+`r n_sex("Chandelier a", "male")` from male donors. Chandelier b has `r n_sex("Chandelier b", "female")` and
+`r n_sex("Chandelier b", "male")`. The known supertypes are mixed across both clusters, and so are AD pathology and age.
+
+Chandelier cells aren't alone. Oligodendrocyte precursors (**OPC**) split the same way, and so do the deep-layer
+neurons **L5 ET** and **L6b**, and even part of **Sst Chodl**. These cell types seem to have "new subtypes" that are mostly
+a fact about the **donors**, not a new kind of cell.
+:::
+
+## Step 4: Ask the genes
+
+The usual next step is to look for **marker genes**: genes that are high in one cluster and low in another. Here are
+three pairs of clusters. A bigger dot means the gene was detected in more of the cluster's nuclei, and a darker dot means
+higher average expression.
+
+```{r dots}
+plot_dots(cd$markers)
+```
+
+**Compare the three pairs. Which genes separate Chandelier a from b, and OPC a from b? Is it the same story for VLMC?**
+
+::: {.callout-important collapse="true"}
+## Reveal: one giveaway, and one real difference
+- **Chandelier and OPC:** the same few genes separate both pairs. **XIST** is found in
+  `r mk("Chandelier a", "XIST")`% of Chandelier a nuclei and `r mk("Chandelier b", "XIST")`% of Chandelier b.
+  Cells with two X chromosomes use XIST to switch one of them off. **TTTY14**, **UTY** and **USP9Y** sit on the **Y chromosome**.
+- **VLMC:** the sex genes look alike in both clusters. Instead, different genes separate them. **RGS5**, a
+  well-known marker of pericytes (cells that wrap around small blood vessels), is high in VLMC a. **CEMIP**, **BICC1**
+  and **FBLN1** are high in VLMC b, which looks more like fibroblasts.
+
+Both kinds of split come with strong marker genes. Having marker genes shows that two clusters **differ**. *Which* genes
+they are tells you **why**.
+:::
+
+## Step 5: Take the sex genes out
+
+If sex genes cause those splits, then removing them should make the splits go away. We deleted just
+**`r length(cd$sex_genes)` of `r comma(2007)` genes** (`r paste(cd$sex_genes, collapse = ", ")`), then repeated
+everything: PCA, neighbors and Leiden at resolution 1.
+
+Each dot is a cluster. Its position shows how many of its nuclei come from female donors.
+
+```{r female}
+plot_female(br, list("With sex genes" = cl$leiden_1, "Without sex genes" = cl$nosex_1))
+```
+
+**Before you click "Without sex genes", predict which splits will disappear. Then check. Which ones are still there?**
+
+::: {.callout-important collapse="true"}
+## Reveal: which splits survive
+With all the genes, many clusters sit at 0% or 100% female. Without those `r length(cd$sex_genes)` genes, every
+cluster is mixed, and the total drops from `r S("leiden_1", "n_clusters")` clusters to **`r S("nosex_1", "n_clusters")`**.
+
+- **Gone:** the Chandelier and OPC splits, and the male/female divisions inside L5 ET, L6b and Sst Chodl.
+- **Still there:** the VLMC split, which follows known supertypes.
+- **Changed:** L6b was in three pieces divided by sex. Now it's in two that follow SEA-AD's known L6b
+  supertypes much better. The sex signal had been **hiding** a real one.
+- **Still unexplained:** L5 ET is still in two pieces that aren't about sex, and SEA-AD gives all of these nuclei
+  a single supertype. That's a split worth investigating.
+
+Removing the genes was a **test**, not a rule. Sex is real biology. If your question is how male and female brains differ, these
+are the last genes you'd throw away.
+:::
+
+## Step 6: What if there were nothing to find?
+
+One more check. For each gene, we shuffled its values among all the nuclei, like shuffling a deck of cards. Every gene
+keeps its values, but no nucleus is a neuron or an astrocyte any more. There are **no cell types left**.
+
+**How many clusters do you think Leiden will find at resolution 1?** Make a guess, then open the reveal.
+
+::: {.callout-important collapse="true"}
+## Reveal: clusters from nothing
+It finds **`r ctl("shuffled", 1, "n_clusters")`**. Here they are:
+
+```{r shuffled}
+plot_shuffled(cd$shuffled)
+```
+
+The map is one big blob, but Leiden still cuts it into pieces. Clustering splits a graph as well as it can. It doesn't stop
+to ask whether there was anything to split. Two simple checks give it away:
+
+```{r control}
+cd$control |>
+  filter(resolution == 1) |>
+  transmute(Data = c(real = "Real nuclei", shuffled = "Shuffled genes")[data],
+            Clusters = ifelse(min_clusters == max_clusters, min_clusters, paste0(min_clusters, "–", max_clusters)),
+            Modularity = modularity, `Agreement between runs (ARI)` = seed_agreement) |>
+  knitr::kable()
+```
+
+- **Run it again.** Leiden has some randomness in it. Across five runs with different random seeds, the real clusters
+  barely change (average ARI `r sprintf("%.2f", ctl("real", 1, "seed_agreement"))`). The shuffled ones change a lot
+  (`r sprintf("%.2f", ctl("shuffled", 1, "seed_agreement"))`).
+- **Compare the modularity with a control.** Modularity scores how tightly knit the clusters are. The shuffled data
+  still scores `r sprintf("%.2f", ctl("shuffled", 1, "modularity"))`, so a score well above zero isn't proof of
+  structure. You need a control to compare it with.
+
+But notice what these checks **can't** do. The male and female clusters pass both easily, because the difference between them is
+real and repeatable. It just isn't a cell type.
+:::
+
+## Audit the claim
+
+For each statement, decide whether **the analysis above shows it** or whether it **needs more analysis**, and say what.
+
+1. "Leiden found `r S("leiden_1", "n_clusters")` clusters, so there are `r S("leiden_1", "n_clusters")` cell types."
+2. "The two Chandelier clusters have strong marker genes, so they're two subtypes."
+3. "Sex genes should always be removed before clustering."
+4. "High modularity proves that the clusters are real."
+5. "Louvain and Leiden agree, so the clusters must be biologically meaningful."
+
+::: {.callout-important collapse="true"}
+## Reveal: one way to answer
+1. **Not shown.** The number of clusters depends on the resolution: we got anywhere from
+   `r S("leiden_0.1", "n_clusters")` to `r S("leiden_2", "n_clusters")` from the same nuclei.
+2. **Not shown.** The markers are XIST and Y-chromosome genes. They tell you about the donor's sex, not about a
+   subtype (Steps 3–4).
+3. **Not supported.** It depends on the question. Here it was a useful test. In a study of sex differences it would
+   remove the answer.
+4. **Not supported.** Shuffled data reached `r sprintf("%.2f", ctl("shuffled", 1, "modularity"))` with no cell types in it.
+5. **Not shown.** They agreed on the sex splits too. Two methods that read the same graph can repeat the same
+   misleading answer.
+:::
+
+## Discuss
+
+- We found the sex effect because sex was in the metadata. What other donor or lab differences could create clusters?
+  How would you notice one that **nobody had recorded**?
+- With 30 neighbors instead of 15, only the Chandelier cells still split by sex at resolution 1. Why might more neighbors
+  hide a split like this?
+- Our study ([Lee, …, Porras, …, Roussos, medRxiv](https://doi.org/10.1101/2023.10.25.23297558)) defined its
+  microglia subtypes by clustering a graph like this one. If you were reviewing that paper, which checks from this page would you ask for?
+- What would convince you that the leftover **L5 ET** split is a real subtype?
+
+## Try it in R
+
+The [coding worksheet](worksheet.qmd) walks you through this detective story: build the graph, run Louvain and
+Leiden, find the culprit, and fix it. You'll need one new package, `igraph`.
+
+Next week is about **data integration**: what to do when differences between donors or labs get in the way.
+
+<details><summary>Where this data comes from</summary>
+The nuclei are the week 2 SEA-AD whole-brain sample (Gabitto et al. 2024,
+<a href="https://doi.org/10.1038/s41593-024-01774-5"><i>Nat Neurosci</i></a>; CC-BY 4.0): 300 nuclei from each of 10
+cell types, so the proportions aren't natural. PCA is the same as in week 2 (<code>prcomp</code>, centered, not scaled, 20 PCs). The graph
+links each nucleus to its 15 nearest neighbors (<code>FNN::get.knn()</code>), with no direction and no weights. Clusters come from
+<code>cluster_louvain()</code> and <code>cluster_leiden()</code> in <code>igraph</code>, using modularity. The map is week 2's UMAP, so it
+still includes the sex genes. Cell types are the SEA-AD "subclasses". The script is <code>data-raw/04-clustering.R</code> in the
+<a href="https://github.com/chrisporras/creigs-ta-workshops">GitHub repo</a>.
+</details>

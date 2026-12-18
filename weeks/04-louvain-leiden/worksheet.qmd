@@ -1,0 +1,209 @@
+---
+title: "Week 4 worksheet: cluster brain cells and question the clusters"
+subtitle: "Optional coding assignment · Louvain & Leiden clustering"
+execute:
+  eval: false
+---
+
+::: {.callout-tip}
+## Get started
+1. Do the [explore page](index.qmd) first.
+2. [Download this worksheet](https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/04-louvain-leiden/worksheet.qmd)
+   (right-click → *Save link as…*) and open it in RStudio.
+3. Install this week's one new package by running `install.packages("igraph")` in the console. You'll also need
+   `tidyverse` and `uwot` (which brings `FNN` with it) from earlier weeks; see [Setup](../../setup.qmd).
+4. Run the chunks in order, filling in each `___`.
+:::
+
+You'll cluster 3,000 nuclei from 10 brain cell types, check the clusters against the SEA-AD labels, and then
+investigate the clusters that don't match.
+
+## 0. Load the data
+
+```{r}
+library(tidyverse)
+library(Matrix)   # sparse matrices; load it before reading the data
+library(FNN)      # nearest neighbors (installed with uwot)
+library(igraph)   # graphs and clustering; load it last
+
+base_url <- "https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/"
+expr <- as.matrix(readRDS(url(paste0(base_url, "02-umap/data/expr_brain.rds"))))
+meta <- read_csv(paste0(base_url, "02-umap/data/meta_brain.csv"))
+umap_xy <- read_csv(paste0(base_url, "02-umap/data/umap_brain.csv"))   # week 2's map, for plotting
+
+# Same PCA as weeks 2 and 3: centered, not scaled, keep 20 PCs. This can take a minute or so.
+pcs <- prcomp(expr, center = TRUE, scale. = FALSE, rank. = 20)$x
+dim(pcs)
+count(meta, subclass)
+```
+
+`meta$subclass` is the SEA-AD cell type: 300 nuclei of each. The clustering never sees it. We only use it
+to check the answer.
+
+## 1. Build the graph and cluster it
+
+First, turn the neighbor lists from week 3 into an `igraph` graph: one edge from each nucleus to each of its 15
+nearest neighbors. `simplify()` merges duplicate edges (when A lists B *and* B lists A).
+
+```{r}
+make_graph <- function(pcs, k = 15) {
+  nn <- get.knn(pcs, k = k)$nn.index
+  edges <- cbind(rep(1:nrow(pcs), times = k), as.vector(nn))
+  simplify(graph_from_edgelist(edges, directed = FALSE))
+}
+g <- make_graph(pcs, k = ___)
+g
+```
+
+Now cluster it. Both methods use random numbers, so we set a seed first. For Leiden, always say which score to
+use: we want `"modularity"`, which isn't igraph's default.
+
+```{r}
+run_louvain <- function(g, resolution) {
+  set.seed(42)
+  as.integer(membership(cluster_louvain(g, resolution = resolution)))
+}
+run_leiden <- function(g, resolution) {
+  set.seed(42)
+  as.integer(membership(cluster_leiden(g, objective_function = "modularity", resolution = resolution)))
+}
+
+louvain_low <- run_louvain(g, resolution = 0.1)
+leiden_low  <- run_leiden(g, resolution = ___)
+
+n_distinct(louvain_low)
+n_distinct(leiden_low)
+table(louvain_low, leiden_low)
+```
+
+**Q1.** How many clusters does each method find? Do the two methods agree?
+
+## 2. Compare with the cell types
+
+A table shows which cell types ended up in which cluster. The **adjusted Rand index (ARI)** sums up the match in one
+number: 1 is a perfect match, 0 is no better than chance.
+
+```{r}
+table(meta$subclass, ___)
+
+ari <- function(a, b) compare(as.integer(factor(a)), as.integer(factor(b)), method = "adjusted.rand")
+ari(leiden_low, meta$subclass)
+
+ggplot(umap_xy, aes(UMAP1, UMAP2, color = factor(leiden_low))) +
+  geom_point(size = 0.5) +
+  labs(color = "Cluster") +
+  theme_minimal()
+```
+
+**Q2.** One cell type is split into two big clusters. Which one? Compare those two clusters with its `supertype` labels:
+
+```{r}
+split_type <- meta$subclass == "___"
+table(meta$supertype[split_type], leiden_low[split_type])
+```
+
+## 3. Turn up the resolution
+
+```{r}
+leiden_high <- run_leiden(g, resolution = ___)   # try 1
+n_distinct(leiden_high)
+ari(leiden_high, meta$subclass)
+table(meta$subclass, leiden_high)
+```
+
+**Q3.** How many clusters are there now? Which cell types broke apart, and which stayed whole?
+
+## 4. Find the culprit
+
+Focus on the Chandelier cells, which are now in two clusters. Which column of `meta` lines up with the split?
+
+```{r}
+chandelier <- meta$subclass == "Chandelier"
+table(leiden_high[chandelier])
+
+for (column in c("supertype", "ADNC", "cognitive_status", "age_group", "APOE4", "sex")) {
+  cat("\n", column, "\n")
+  print(table(cluster = leiden_high[chandelier], meta[[column]][___]))
+}
+```
+
+**Q4.** Which column explains the two clusters? How can you tell? Pick another cell type that broke apart in Q3 and
+check whether it has the same explanation.
+
+## 5. Check the genes
+
+Compare the average expression of every gene between the two Chandelier clusters.
+
+```{r}
+two <- names(sort(table(leiden_high[chandelier]), decreasing = TRUE))[1:2]
+mean_1 <- colMeans(expr[chandelier & leiden_high == two[1], ])
+mean_2 <- colMeans(expr[chandelier & leiden_high == two[2], ])
+difference <- sort(mean_1 - ___)
+
+head(difference, 8)   # higher in the second cluster
+tail(difference, 8)   # higher in the first cluster
+```
+
+**Q5.** Look up the top two or three genes in each direction. Which chromosomes are they on? Do they tell you about a type of
+neuron?
+
+## 6. Take those genes out and recluster
+
+```{r}
+sex_genes <- c("XIST", "UTY", "TTTY14", "USP9Y", "NLGN4Y", "PRKY", "PCDH11Y", "LINC00278")
+keep <- !(colnames(expr) %in% ___)
+sum(!keep)   # how many genes we're removing
+
+pcs_nosex    <- prcomp(expr[, keep], center = TRUE, scale. = FALSE, rank. = 20)$x
+g_nosex      <- make_graph(pcs_nosex, k = 15)
+leiden_nosex <- run_leiden(g_nosex, resolution = 1)
+
+n_distinct(leiden_nosex)
+table(meta$subclass, leiden_nosex)
+
+# Percent of each cluster that comes from female donors, before and after
+round(100 * tapply(meta$sex == "female", leiden_high, mean))
+round(100 * tapply(meta$sex == "female", leiden_nosex, mean))
+```
+
+**Q6.** Which splits disappeared, and which are still there? When would removing these genes be a **bad** idea?
+
+**Bonus A (a control with nothing in it).** Shuffle every gene separately, so there are no cell types left. How many clusters
+do you get at resolution 0.1, and at 1? Then change the seed and see whether the clusters stay the same.
+
+```{r}
+set.seed(1)
+shuffled <- apply(expr, 2, sample)
+g_shuffled <- make_graph(prcomp(shuffled, center = TRUE, scale. = FALSE, rank. = 20)$x)
+n_distinct(run_leiden(g_shuffled, 0.1))
+n_distinct(run_leiden(g_shuffled, ___))
+
+two_seeds <- function(g) {   # how well do two runs with different seeds agree?
+  runs <- lapply(c(1, 2), function(seed) {
+    set.seed(seed)
+    membership(cluster_leiden(g, objective_function = "modularity", resolution = 1))
+  })
+  ari(runs[[1]], runs[[2]])
+}
+two_seeds(g)
+two_seeds(g_shuffled)
+```
+
+**Bonus B (more neighbors).** Rebuild the graph from all the genes with `k = 30` and cluster it at resolution 1. Which cell types still split by
+sex?
+
+```{r}
+leiden_k30 <- run_leiden(make_graph(pcs, k = ___), resolution = 1)
+n_distinct(leiden_k30)
+table(paste(meta$subclass, meta$sex), leiden_k30)
+```
+
+---
+
+::: {.callout-caution collapse="true"}
+## Finished? Check your answers
+Only open the solutions after you've had a real go at every question. Getting stuck and then working it out
+is where the learning happens. This isn't graded, so there's nothing to gain by peeking early.
+
+[→ Week 4 solutions](solutions.qmd)
+:::

@@ -72,6 +72,10 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
    vs. weighted graphs, a k-robustness check) and a teaser on same-donor neighbors. Theme: **state vs. cell
    type** (uncertain calls sit on the GPNMB-high/homeostatic border). Reuses the week 2 data; uses `FNN`
    (installed with `uwot`), no new packages. Integration methods are kept for week 5. About 20-minute deck.
+8. (2026-12-18) Week 4 is **"New cell type, or just a new donor?"**: cluster the week 2 **whole-brain** sample (10
+   diverse cell types, at the TA's request) with Louvain and Leiden. At high resolution several "new clusters" are
+   donor sex. Students find the culprit, remove 8 sex-linked genes and recluster. Adds a shuffled control and a short
+   callback to the microglia preprint. New package: `igraph`. About 20-minute deck.
 
 ## 5. Suggested order of work
 
@@ -182,4 +186,6 @@ Package check (2026-12-10): `igraph`, `leiden`, `bluster` and `Seurat` are **not
 - [ ] Week 3: check the deck by eye in Google Slides and the explore page on a phone
 - [x] Home page table links week 3 and lists weeks 4 and 5 separately (2026-12-10, PR #5)
 - [x] `CLAUDE.md` week 3 data notes, `ROADMAP` section 7 (week 4 hooks), workspace `CLAUDE.md` status (2026-12-10)
-- [ ] Week 4: lecture zip from the TA, then `/build-week 4`
+- [x] Week 4: lecture digested, angle agreed, `PLAN.md` approved (2026-12-18)
+- [x] Week 4: data, explore page, worksheet, solutions, deck and presenter guide built (2026-12-18)
+- [ ] Week 4: TA review, then publish

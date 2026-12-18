@@ -1,0 +1,5 @@
+data,resolution,n_clusters,min_clusters,max_clusters,modularity,seed_agreement
+real,0.1,11,11,11,0.9,1
+real,1,21,20,21,0.91,0.97
+shuffled,0.1,1,1,1,0,NA
+shuffled,1,7,6,9,0.41,0.43
