@@ -187,7 +187,7 @@ median(nn_test$nn.dist)        # a typical neighbor distance
 sapply(c(1.7, 6.7, 27), weighted_vote)
 ```
 
-**Bonus B (preview of week 5).** What fraction of each nucleus's 15 neighbors come from the **same donor**?
+**Bonus B (preview of week 6).** What fraction of each nucleus's 15 neighbors come from the **same donor**?
 Compare it with what you'd expect if neighbors ignored donors.
 
 ```{r}

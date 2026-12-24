@@ -1,7 +1,7 @@
 # CREiGS TA modules: revamp roadmap
 
 Status as of 2026-12-18: **Weeks 1–4 are built and published** (week 4 plan in `weeks/04-louvain-leiden/PLAN.md`).
-Week 5 (data integration) is next, with the `/build-week` skill: see section 8 and the workspace `CLAUDE.md`.
+Week 5 (basic statistics; the TA swapped weeks 5 and 6) is built and in review (decision 9). Week 6 (data integration) comes next: see section 8.
 The progress list is at the end.
 Background, and the step-by-step pattern for building a week, are in `CLAUDE.md`.
 
@@ -76,6 +76,13 @@ The R crash course (`../legacy/repos/creigs_ta_2023/crash-course`, and see the n
    diverse cell types, at the TA's request) with Louvain and Leiden. At high resolution several "new clusters" are
    donor sex. Students find the culprit, remove 8 sex-linked genes and recluster. Adds a shuffled control and a short
    callback to the microglia preprint. New package: `igraph`. About 20-minute deck.
+9. (2026-12-23) The TA **swapped weeks 5 and 6**: week 5 is basic statistical methods, week 6 is data integration.
+   Week 5 is **"Count donors, not cells"** (`weeks/05-basic-stats/PLAN.md`): do GPNMB-high microglia rise with AD
+   pathology in SEA-AD? Per-cell tests (p = 5e-70) vs. a fake-group test vs. one number per donor, with the lecture's
+   tests, confounding in `lm`, effect sizes with CIs and BH. Light causal-inference framing; fine mapping deferred
+   to weeks 9-11. No mixed or count models. About 20-minute deck.
+10. (2026-12-23) Slides and QR codes use the TA's domain: `https://christianporras.com/creigs-ta-workshops/`
+    (the github.io address redirects there).
 
 ## 5. Suggested order of work
 
@@ -163,9 +170,9 @@ Package check (2026-12-10): `igraph`, `leiden`, `bluster` and `Seurat` are **not
 `~/R/library`. Match whatever the lecture's code uses (likely `igraph::cluster_louvain` /
 `cluster_leiden`), and tell students in the worksheet's "Get started" tip if it is a new install.
 
-## 8. Week 5: data integration (next session)
+## 8. Week 6: data integration (swapped with week 5 on 2026-12-23)
 
-Not started. **First step:** the TA adds `Week 5 - *.zip` to `../lecture-materials/`, then run `/build-week 5`.
+Not started. **First step:** the TA adds the integration lecture zip to `../lecture-materials/`, then run `/build-week 6`.
 Nothing below is agreed.
 
 Hooks already planted, to pick up or drop after the lecture review:
@@ -174,6 +181,15 @@ Hooks already planted, to pick up or drop after the lecture review:
 - Week 3's teaser: about 16% of a nucleus's same-supertype neighbors come from its own donor, vs. about 3% by chance. Is that a
   batch effect or biology?
 - Week 4's theme carries over: integration can also remove real biology, such as sex or disease.
+- Week 5 (statistics) showed the same donor effect from the statistics side: with made-up donor groups, per-nucleus tests call ~27%
+  of genes "different" vs. ~4% per donor. Its Discuss section asks whether a donor difference is a nuisance or biology.
+
+Hooks for later weeks, from week 5:
+- Weeks 7-8 (GLMs, MAST): week 5 used one share per donor and `lm()`; odds ratios (APOE4 x AD has a zero cell) and mixed models
+  that keep every cell were named as "later in the course".
+- Weeks 9-11 (public data): students asked about **fine mapping** and **causal inference**. Week 5 gave causal inference a light
+  touch (confounding, arrows, a backup slide). Fine mapping needs genotypes / GWAS summary statistics: e.g., GWAS Catalog plus a
+  microglia eQTL near an AD risk gene.
 
 ## Progress
 
@@ -205,4 +221,6 @@ Hooks already planted, to pick up or drop after the lecture review:
 - [x] Week 4: TA review, pushed (PR #7), published (2026-12-18); worksheet verified against the live GitHub URLs
 - [ ] Week 4: check the deck by eye in Google Slides and the explore page on a phone
 - [ ] Weeks 2 and 3 decks: some text boxes have a saved height of 0 (week 2 slides 8–9; week 3 slides 3, 6, 7, 10); check them in Google Slides
-- [ ] Week 5: lecture zip from the TA, then `/build-week 5`
+- [x] Week 5 (basic statistics; weeks 5 and 6 swapped): lecture digested, angle agreed, `PLAN.md` approved (2026-12-23)
+- [x] Week 5: data, explore page, worksheet, solutions, deck and presenter guide built (2026-12-23); week 3/4 pages now point to integration as week 6
+- [ ] Week 5: TA review, push, publish

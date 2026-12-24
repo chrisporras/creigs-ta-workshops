@@ -215,7 +215,7 @@ plot_donor_mixing(kd$mixing)
 At k = 15 it's **`r mix(15)`**, several times what chance predicts. Nuclei from one person cluster
 together even within a supertype. Is that a **batch effect** (each donor was processed separately) or
 real **biology** (each person's microglia really differ)? You can't tell from the graph alone, and the
-answer decides whether you should remove it. That's week 5: **data integration**.
+answer decides whether you should remove it. That's week 6: **data integration**.
 
 ## Audit the claim
 
@@ -239,7 +239,7 @@ and say what.
 4. **Not supported.** It's cleaner, but at small k it cuts off `r n_iso(5)` nuclei entirely, and in-between
    or rare cells go first (Step 2).
 5. **Needs more analysis.** It shows donor structure, not its cause. Donors differ in biology (age, sex,
-   AD stage) as well as in processing. Separating the two needs batch information and the methods of week 5.
+   AD stage) as well as in processing. Separating the two needs batch information and the methods of week 6.
 :::
 
 ## Discuss

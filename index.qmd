@@ -17,6 +17,7 @@ Each week has:
 | 2 | Dimensionality reduction: UMAP | [UMAP in the wild: mapping brain cells](weeks/02-umap/index.qmd) |
 | 3 | K-nearest neighbor (kNN) networks | [Name that nucleus: kNN graphs on brain cells](weeks/03-knn/index.qmd) |
 | 4 | Louvain & Leiden clustering | [New cell type, or just a new donor? Clustering brain cells](weeks/04-louvain-leiden/index.qmd) |
-| 5 | Data integration | *coming soon* |
-| 6–8 | Statistics in scRNA-seq | *coming soon* |
+| 5 | Basic statistical methods | [Count donors, not cells: testing a microglia finding](weeks/05-basic-stats/index.qmd) |
+| 6 | Data integration | *coming soon* |
+| 7–8 | Statistics in scRNA-seq: GLMs & MAST | *coming soon* |
 | 9–11 | Public single-cell data & careers | *coming soon* |

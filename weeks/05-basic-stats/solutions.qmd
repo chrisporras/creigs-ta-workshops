@@ -1,0 +1,264 @@
+---
+title: "Week 5 worksheet: solutions"
+---
+
+::: {.callout-warning}
+## Spoilers ahead: try the worksheet first
+This isn't graded. The point is the reasoning you do along the way. Work through the
+[worksheet](worksheet.qmd) yourself, or at least have a go at each question, before opening the answers
+below. Each answer is folded, so you can check one step at a time.
+:::
+
+```{r helpers, include = FALSE}
+p_fmt <- function(p) ifelse(p >= 1e-4, formatC(signif(p, 2), format = "fg"), sub("e-0", "e-", sprintf("%.0e", p)))
+```
+
+::: {.callout-note collapse="true"}
+## 0. Load the data
+```{r}
+library(tidyverse)
+library(Matrix)   # sparse matrices; load it before reading the expression data
+
+# the worksheet reads the same files from GitHub
+donors <- read_csv(here::here("weeks/05-basic-stats/data/donors.csv"), show_col_types = FALSE)
+donors
+```
+```{r}
+donors <- donors |>
+  mutate(share = n_gpnmb / n_microglia,                              # GPNMB-high share of the donor's microglia
+         AD = ifelse(ADNC %in% c("Intermediate", "High"), "AD", "No AD"),
+         ADNC = factor(ADNC, levels = c("Not AD", "Low", "Intermediate", "High")),
+         cognitive_status = factor(cognitive_status, levels = c("No dementia", "Dementia")))
+count(donors, ADNC)
+count(donors, AD)
+```
+`r nrow(donors)` donors: `r sum(donors$AD == "AD")` with AD pathology (Intermediate or High) and `r sum(donors$AD == "No AD")` without.
+:::
+
+::: {.callout-note collapse="true"}
+## 1. Look first
+```{r}
+ggplot(donors, aes(x = ADNC, y = 100 * share)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0) +
+  labs(x = "AD pathology", y = "GPNMB-high share of microglia (%)") +
+  theme_minimal()
+
+donors |> group_by(ADNC) |> summarise(median_share = median(share), donors = n())
+
+hist(donors$share, breaks = 20)
+```
+```{r q1, include = FALSE}
+med <- tapply(donors$share, donors$ADNC, median)
+```
+**Q1.** One observation is **one donor**: one share per person. The median share climbs from
+`r sprintf("%.1f%%", 100 * med[["Not AD"]])` (Not AD) to `r sprintf("%.1f%%", 100 * med[["High"]])` (High). The
+histogram is not a bell curve: most shares are close to zero and a few are much higher (it's **skewed**), and
+`r sum(donors$n_gpnmb == 0)` donors have none at all.
+
+- **Two groups:** a two-sample t-test (on arcsine square-root shares, which helps with skew) or a Wilcoxon rank-sum test.
+- **Four levels:** one-way ANOVA (with `TukeyHSD`) or a Kruskal-Wallis test (with pairwise Wilcoxon tests and a Holm adjustment).
+
+Given the skew and the small groups (`r sum(donors$ADNC == "Not AD")` Not AD donors), it's sensible to run the
+rank-based tests alongside the t-test and ANOVA.
+:::
+
+::: {.callout-note collapse="true"}
+## 2. The per-nucleus test
+```{r}
+cells <- donors |>
+  group_by(AD) |>
+  summarise(gpnmb = sum(n_gpnmb), other = sum(n_microglia - n_gpnmb))
+cells
+
+cell_table <- as.matrix(cells[, c("gpnmb", "other")])
+rownames(cell_table) <- cells$AD
+cell_table
+
+chisq.test(cell_table)
+sum(cell_table)   # how many observations did the test use?
+```
+**Q2.** p = `r p_fmt(chisq.test(cell_table)$p.value)` (R prints `< 2.2e-16`, the smallest value it shows; the exact value is in
+`chisq.test(cell_table)$p.value`). The test treated all `r format(sum(cell_table), big.mark = ",")` nuclei as independent
+observations, but they came from only **`r nrow(donors)` people**.
+:::
+
+::: {.callout-note collapse="true"}
+## 3. Made-up groups
+```{r}
+# the worksheet reads the same files from GitHub
+meta <- read_csv(here::here("weeks/02-umap/data/meta_microglia.csv"), show_col_types = FALSE)
+expr <- as.matrix(readRDS(here::here("weeks/02-umap/data/expr_microglia.rds")))
+expr <- expr[, colMeans(expr > 0) > 0.1]   # keep genes detected in more than 10% of nuclei
+dim(expr)
+
+summary(as.vector(table(meta$donor_id)))   # nuclei per donor
+```
+```{r}
+donor_ids <- sort(unique(meta$donor_id))
+set.seed(4)
+fake_group <- sample(donor_ids, 40)
+
+test_genes <- function(values, in_group) {
+  apply(values, 2, function(v) wilcox.test(v[in_group], v[!in_group], exact = FALSE)$p.value)
+}
+
+in_group_cells <- meta$donor_id %in% fake_group
+p_cell <- test_genes(expr, in_group_cells)
+mean(p_cell < 0.05)
+
+donor_means <- aggregate(expr, by = list(donor = meta$donor_id), FUN = mean)
+dim(donor_means)
+in_group_donors <- donor_means$donor %in% fake_group
+p_donor <- test_genes(as.matrix(donor_means[, -1]), in_group_donors)
+mean(p_donor < 0.05)
+```
+```{r q3-check, include = FALSE}
+pv <- read_csv(here::here("weeks/05-basic-stats/data/pvalues.csv"), show_col_types = FALSE)
+stopifnot(all.equal(unname(p_cell), pv$p_cell, tolerance = 1e-3), all.equal(unname(p_donor), pv$p_donor, tolerance = 1e-3))
+fk <- read_csv(here::here("weeks/05-basic-stats/data/fake_splits.csv"), show_col_types = FALSE) |> filter(per_donor == "all")
+```
+**Q3.** Counting each nucleus once, `r sprintf("%.0f%%", 100 * mean(p_cell < 0.05))` of genes have p < 0.05
+(`r sum(p_cell < 0.05)` of `r length(p_cell)`). With one average per donor it's `r sprintf("%.1f%%", 100 * mean(p_donor < 0.05))`
+(`r sum(p_donor < 0.05)` genes), close to the 5% you'd expect by chance.
+
+The per-donor way is right. Nuclei from the same donor share that person's biology and the way their sample was handled,
+so their expression is alike. The per-nucleus test counts each donor's ~`r round(mean(table(meta$donor_id)))` nuclei as
+independent evidence, so any small real difference between the **donors** in the two groups looks like a strong group difference.
+
+With other seeds the exact numbers change, but the pattern doesn't. Across 20 seeds the per-nucleus rate ranged from
+`r sprintf("%.0f%%", min(fk$pct_cell))` to `r sprintf("%.0f%%", max(fk$pct_cell))`, and the per-donor rate from
+`r sprintf("%.1f%%", min(fk$pct_donor))` to `r sprintf("%.1f%%", max(fk$pct_donor))`.
+:::
+
+::: {.callout-note collapse="true"}
+## 4. One number per donor
+```{r}
+ad_share <- donors$share[donors$AD == "AD"]
+noad_share <- donors$share[donors$AD == "No AD"]
+
+t.test(asin(sqrt(ad_share)), asin(sqrt(noad_share)))
+wilcox.test(ad_share, noad_share, exact = FALSE)
+```
+```{r}
+effect <- t.test(ad_share, noad_share)
+100 * effect$estimate   # mean share in each group (%)
+100 * effect$conf.int   # 95% CI for the difference (percentage points)
+
+by_cell <- prop.test(cell_table[, "gpnmb"], rowSums(cell_table))
+100 * by_cell$conf.int
+```
+```{r}
+kruskal.test(share ~ ADNC, data = donors)
+pairwise.wilcox.test(donors$share, donors$ADNC, p.adjust.method = "holm", exact = FALSE)
+```
+```{r q4, include = FALSE}
+pt <- t.test(asin(sqrt(ad_share)), asin(sqrt(noad_share)))$p.value
+pw <- wilcox.test(ad_share, noad_share, exact = FALSE)$p.value
+d <- 100 * (effect$estimate[1] - effect$estimate[2]); ci <- 100 * effect$conf.int; cc <- 100 * by_cell$conf.int
+ph <- pairwise.wilcox.test(donors$share, donors$ADNC, p.adjust.method = "holm", exact = FALSE)$p.value
+```
+**Q4.** Yes. With one share per donor, p = `r p_fmt(pt)` (t-test on transformed shares) and `r p_fmt(pw)` (Wilcoxon).
+That's far less extreme than the per-nucleus p = `r p_fmt(chisq.test(cell_table)$p.value)`, but still strong.
+
+A good way to report it: *AD donors had a mean GPNMB-high share `r sprintf("%.1f", d)` percentage points higher than donors without AD
+(`r sprintf("%.1f%%", 100 * effect$estimate[1])` vs. `r sprintf("%.1f%%", 100 * effect$estimate[2])`; 95% CI
+`r sprintf("%.1f", ci[1])` to `r sprintf("%.1f", ci[2])`; Wilcoxon p = `r p_fmt(pw)`; n = `r nrow(donors)` donors).*
+
+Counting nuclei gives almost the same difference, but a CI of `r sprintf("%.1f", cc[1])` to `r sprintf("%.1f", cc[2])`,
+about `r round(diff(ci) / diff(cc))` times narrower than it should be.
+
+Kruskal-Wallis says that at least one pathology level differs. The Holm-adjusted pairwise tests show **High** differs from
+**Not AD** (adjusted p = `r p_fmt(ph["High", "Not AD"])`) and from **Low** (`r p_fmt(ph["High", "Low"])`). No other pair is
+below 0.05. With only `r sum(donors$ADNC == "Not AD")` and `r sum(donors$ADNC == "Low")` donors in the two lowest groups,
+small differences there are hard to detect.
+:::
+
+::: {.callout-note collapse="true"}
+## 5. Two categorical variables
+```{r}
+apoe_table <- table(APOE4 = donors$APOE4, AD = donors$AD)
+apoe_table
+
+chisq.test(apoe_table)$expected
+chisq.test(apoe_table)
+fisher.test(apoe_table)
+
+sex_table <- table(sex = donors$sex, AD = donors$AD)
+sex_table
+chisq.test(sex_table)$expected
+fisher.test(sex_table)
+```
+**Q5.** The table has a **zero**: every APOE4 carrier (`APOE4 = Y`) has AD pathology. The smallest expected count is
+`r sprintf("%.1f", min(chisq.test(apoe_table)$expected))`, so it just meets the "at least 5" rule. Both tests agree
+(chi-squared p = `r p_fmt(chisq.test(apoe_table)$p.value)`, Fisher p = `r p_fmt(fisher.test(apoe_table)$p.value)`). Fisher's
+exact test is the safer one to report: with a zero in the table and an expected count this close to 5, it doesn't rely on an approximation.
+
+Sex is not linked to AD in these donors (Fisher p = `r p_fmt(fisher.test(sex_table)$p.value)`).
+(The odds ratio that `fisher.test` prints is `Inf` for APOE4 because of the zero. Odds ratios are better estimated with
+logistic regression, coming later in the course.)
+:::
+
+::: {.callout-note collapse="true"}
+## 6. Adjust for the other differences
+```{r}
+fit_alone <- lm(asin(sqrt(share)) ~ cognitive_status, data = donors)
+summary(fit_alone)
+confint(fit_alone)
+
+fit_adjusted <- lm(asin(sqrt(share)) ~ cognitive_status + ADNC + age_group + sex + APOE4, data = donors)
+summary(fit_adjusted)
+confint(fit_adjusted)
+
+table(donors$cognitive_status, donors$ADNC)
+```
+```{r q6, include = FALSE}
+co <- function(m, col) unname(coef(summary(m))["cognitive_statusDementia", col])
+cf <- function(m) unname(confint(m)["cognitive_statusDementia", ])
+tb <- table(donors$cognitive_status, donors$ADNC)
+```
+**Q6.** Alone, dementia has an estimate of `r sprintf("%.3f", co(fit_alone, 1))` (95% CI `r sprintf("%.3f", cf(fit_alone)[1])`
+to `r sprintf("%.3f", cf(fit_alone)[2])`, p = `r p_fmt(co(fit_alone, 4))`). Adjusted, it **halves** to
+`r sprintf("%.3f", co(fit_adjusted, 1))` (CI `r sprintf("%.3f", cf(fit_adjusted)[1])` to `r sprintf("%.3f", cf(fit_adjusted)[2])`,
+p = `r p_fmt(co(fit_adjusted, 4))`). Pathology carries the effect in the adjusted model: `ADNCHigh` has p =
+`r p_fmt(coef(summary(fit_adjusted))["ADNCHigh", 4])`.
+
+The table explains why. Dementia goes with pathology: `r tb["Dementia", "High"]` of the `r sum(tb[, "High"])` High donors had
+dementia, and none of the `r sum(tb[, "Not AD"])` Not AD donors did. So "dementia" partly stood in for "pathology".
+Pathology is a **confounder** here.
+
+That doesn't mean dementia has nothing to do with it. The adjusted estimate is still above zero, just smaller and less certain.
+With `r nrow(donors)` donors we can't pin down a small effect. And the model can't tell **direction**: whether pathology changes
+the microglia, the microglia change pathology, or both. That needs another kind of evidence (an experiment, a time course or genetics).
+:::
+
+::: {.callout-note collapse="true"}
+## Bonus A: many genes at once
+```{r}
+sum(p.adjust(p_cell, method = "BH") < 0.05)
+sum(p.adjust(p_donor, method = "BH") < 0.05)
+
+hist(p_cell, breaks = 20)
+hist(p_donor, breaks = 20)
+```
+After BH, `r sum(p.adjust(p_cell, method = "BH") < 0.05)` genes still pass with per-nucleus tests, and
+`r sum(p.adjust(p_donor, method = "BH") < 0.05)` with per-donor tests. The per-nucleus histogram piles up near zero; the
+per-donor one is roughly flat, as it should be when nothing is going on. BH adjusts for **how many** tests you ran. It assumes
+each p-value is honest, so it can't fix p-values that are all too small because the n was wrong.
+:::
+
+::: {.callout-note collapse="true"}
+## Bonus B: ANOVA
+```{r}
+fit_aov <- aov(asin(sqrt(share)) ~ ADNC, data = donors)
+summary(fit_aov)
+TukeyHSD(fit_aov)
+```
+```{r bb, include = FALSE}
+tk <- TukeyHSD(fit_aov)$ADNC
+```
+Yes, the same conclusions. ANOVA gives p = `r p_fmt(summary(fit_aov)[[1]][["Pr(>F)"]][1])`, and Tukey's adjusted p-values are
+below 0.05 only for High vs. Not AD (`r p_fmt(tk["High-Not AD", "p adj"])`) and High vs. Low (`r p_fmt(tk["High-Low", "p adj"])`).
+High vs. Intermediate comes close (`r p_fmt(tk["High-Intermediate", "p adj"])`). When the parametric and rank-based tests agree,
+you can be more confident that the result doesn't depend on the shape of the data.
+:::
