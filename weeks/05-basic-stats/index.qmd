@@ -1,0 +1,349 @@
+---
+title: "Count donors, not cells: testing a microglia finding"
+subtitle: "Week 5 · TA session activity"
+execute:
+  echo: false
+---
+
+```{r setup}
+source(here::here("R/stats_plots.R"))
+sd5 <- load_stats_data()
+d <- sd5$donors
+comma <- function(x) format(x, big.mark = ",")
+ad <- d$AD == "AD"
+
+# Step 2: every nucleus counted once
+cells <- rbind(AD = c(sum(d$n_gpnmb[ad]), sum(d$n_microglia[ad] - d$n_gpnmb[ad])),
+               `No AD` = c(sum(d$n_gpnmb[!ad]), sum(d$n_microglia[!ad] - d$n_gpnmb[!ad])))
+colnames(cells) <- c("GPNMB-high", "Other microglia")
+chi_cells <- chisq.test(cells)
+
+# Step 3: made-up groups
+fk <- sd5$fake
+fk_all <- fk[fk$per_donor == "all", ]
+fk_2 <- fk[fk$per_donor == "2", ]
+n_genes <- fk$n_genes[1]
+
+# Step 4: one number per donor
+t_tr <- t.test(asin(sqrt(d$share[ad])), asin(sqrt(d$share[!ad])))
+w_d <- wilcox.test(d$share[ad], d$share[!ad], exact = FALSE)
+kw <- kruskal.test(share ~ ADNC, data = d)
+pw <- pairwise.wilcox.test(d$share, d$ADNC, p.adjust.method = "holm", exact = FALSE)$p.value
+pw_other <- c(pw["Low", "Not AD"], pw["Intermediate", "Not AD"], pw["Intermediate", "Low"], pw["High", "Intermediate"])
+med <- tapply(d$share, d$ADNC, median)
+pt_cells <- prop.test(cells[, 1], rowSums(cells))
+t_raw <- t.test(d$share[ad], d$share[!ad])
+
+# Step 5: other differences
+apoe <- table(APOE4 = c(N = "Not a carrier", Y = "APOE4 carrier")[d$APOE4], AD = d$AD)
+apoe_exp <- suppressWarnings(chisq.test(apoe))$expected
+sex_ad <- table(d$sex, d$AD)
+m1 <- lm(asin(sqrt(share)) ~ cognitive_status, data = d)
+m2 <- lm(asin(sqrt(share)) ~ cognitive_status + ADNC + age_group + sex + APOE4, data = d)
+co <- function(m, term, col) unname(coef(summary(m))[term, col])
+ci <- function(m, term) unname(confint(m)[term, ])
+dem_tab <- table(d$cognitive_status, d$ADNC)
+
+# Step 6: one made-up split, gene by gene
+pv <- sd5$pvalues
+bh_cell <- sum(p.adjust(pv$p_cell, "BH") < 0.05)
+bh_donor <- sum(p.adjust(pv$p_donor, "BH") < 0.05)
+```
+
+In week 4 you learned that a cluster is a **question, not an answer**. This week we take one of those questions and
+**test** it. Our microglia study ([Lee, …, Porras, …, Roussos, medRxiv](https://doi.org/10.1101/2023.10.25.23297558))
+found that a microglia subtype marked by the gene **GPNMB** becomes more common as Alzheimer's disease (AD) gets worse.
+In week 2 you met the same kind of cell in the public SEA-AD atlas, where it's called `Micro-PVM_3`.
+
+**Do GPNMB-high microglia become more common with AD pathology in SEA-AD?** We'll answer it with the statistical
+tests you already know. Along the way we'll find a trap that catches many single-cell papers, and learn how to step
+around it.
+
+The data: **`r comma(sum(d$n_microglia))` microglia nuclei** from **`r nrow(d)` donors**. Each donor's
+**AD pathology** (ADNC: *Not AD*, *Low*, *Intermediate* or *High*) was scored from their brain tissue after death.
+We call *Intermediate* and *High* "AD" and the other two "no AD", which gives `r sum(ad)` AD donors and
+`r sum(!ad)` without.
+
+::: {.callout-tip}
+## How to use these plots
+- **Hover** over any point or bar to see its numbers.
+- Use the **buttons** above a plot to switch between versions of it.
+- **Drag** to zoom in; **double-click** to reset.
+- Each step asks a question. Make a guess before you open the **Reveal**.
+:::
+
+## Step 1: Look before you test
+
+Before choosing a test, look at the data and ask **what one observation is**. Here, each dot is **one donor**: the
+share of that person's microglia that are GPNMB-high.
+
+```{r shares}
+plot_donor_shares(d)
+```
+
+**Does the share go up with pathology? Do the dots look like a neat bell curve, or are they bunched up near zero with
+a few high values?**
+
+A short checklist helps you choose a test. We'll come back to it in every step.
+
+```{mermaid}
+flowchart LR
+  A["What is ONE observation?<br>(a donor, not a nucleus)"] --> B{"What kind of outcome?"}
+  B -->|"a number<br>(a share, an expression level)"| C{"How many groups?"}
+  B -->|"a category<br>(yes / no)"| F["Chi-squared test<br>Fisher's exact test if counts are small"]
+  C -->|"2"| D["t-test<br>Wilcoxon rank-sum test"]
+  C -->|"3 or more"| E["ANOVA<br>Kruskal-Wallis test<br>+ adjusted pairwise tests"]
+  C -->|"other things differ too"| G["Linear regression, lm()"]
+```
+
+::: {.callout-important collapse="true"}
+## Reveal: what the data look like
+The share rises with pathology. The median donor has `r pct(med[["Not AD"]])` GPNMB-high microglia with no AD
+pathology, `r pct(med[["Low"]])` with low, `r pct(med[["Intermediate"]])` with intermediate and `r pct(med[["High"]])`
+with high pathology.
+
+The dots are **not** a bell curve. Shares can't go below zero, most donors are close to it, and a few are much
+higher. `r sum(d$n_gpnmb == 0)` donors have no GPNMB-high microglia at all. That's why we'll use two kinds of test: a
+t-test on **transformed** shares (the arcsine square root, which spreads out values near zero) and a **Wilcoxon** test,
+which only uses the order of the values.
+:::
+
+## Step 2: The tempting test
+
+Here's a quick way to answer the question: pool all the nuclei and count.
+
+```{r cells-table}
+knitr::kable(cbind(apply(cbind(cells, Total = rowSums(cells)), 2, comma),
+                   `% GPNMB-high` = sprintf("%.1f%%", 100 * cells[, 1] / rowSums(cells))), align = "r")
+```
+
+A chi-squared test on this table gives **p = `r fmt_p(chi_cells$p.value)`**. Written out, that's a decimal point followed by
+`r floor(-log10(chi_cells$p.value))` zeros before the first digit.
+
+**Would you put this p-value in a paper? How many observations did the test think it had?** Make a guess, then go on to
+Step 3.
+
+## Step 3: A question with no answer
+
+To find out whether we can trust a test, give it a question where we **know** the answer is "no difference".
+
+We split the `r nrow(d)` donors **at random** into two made-up groups of 40. The groups mean nothing, so no gene
+should really differ between them. Then, for each of `r n_genes` genes, we ran a Wilcoxon test between the groups in two ways:
+
+- **Each nucleus counted once:** every nucleus is one observation (`r comma(1973)` nuclei).
+- **One average per donor:** first average each gene over each donor's nuclei, then test the `r nrow(d)` averages.
+
+With p < 0.05 as the cutoff, about **5% of genes** should come out "significant" by chance alone. We repeated this with
+20 different random splits, and also with only a few nuclei kept from each donor.
+
+```{r fake}
+plot_fake_rates(fk)
+```
+
+**Which way of counting gives about 5%, as it should? What happens to the other one as you keep more nuclei from each donor?**
+
+::: {.callout-important collapse="true"}
+## Reveal: cells from one person are not independent
+Counting each nucleus once, an average of **`r sprintf("%.0f%%", mean(fk_all$pct_cell))` of genes** look
+"significant" between groups that mean nothing (from `r sprintf("%.0f%%", min(fk_all$pct_cell))` to
+`r sprintf("%.0f%%", max(fk_all$pct_cell))` across the 20 splits). With one average per donor it's
+**`r sprintf("%.1f%%", mean(fk_all$pct_donor))`**, right where chance puts it.
+
+Why? Nuclei from the same person share that person's genes, age and health, how their brain was handled, and the
+sequencing run. Their expression is **more alike** than nuclei from different people. When you count about 25 nuclei from
+one donor as 25 observations, the test thinks it has 25 independent pieces of evidence. Really it has about one. Statisticians call this
+**pseudoreplication**: treating repeated measurements of the same thing as if they were new samples.
+
+The line shows that it gets **worse with more nuclei per donor**. With at most 2 per donor, the per-nucleus count is close
+to right (`r sprintf("%.1f%%", mean(fk_2$pct_cell))`). With all of them, it's far off. More cells don't fix the problem.
+They make the p-values smaller and the test more confidently wrong.
+
+So in Step 2, the chi-squared test counted `r comma(sum(cells))` observations. The true number of independent
+samples was **`r nrow(d)`**.
+:::
+
+## Step 4: Ask again, one number per donor
+
+Now redo Step 2 the honest way: one share per donor, as in the Step 1 plot.
+
+```{r tests-table}
+tibble(Question = c("AD vs. no AD", "AD vs. no AD", "All four pathology levels"),
+       Test = c("Welch t-test on arcsine square-root shares", "Wilcoxon rank-sum test", "Kruskal-Wallis test"),
+       Observations = c(sprintf("%d donors", nrow(d)), sprintf("%d donors", nrow(d)), sprintf("%d donors", nrow(d))),
+       `p-value` = fmt_p(c(t_tr$p.value, w_d$p.value, kw$p.value))) |>
+  knitr::kable()
+```
+
+**Is the finding still there?** And if it is, **how big is it?** A p-value can't tell you that. Here is the difference
+in GPNMB-high share between AD and no AD, with its **95% confidence interval** (the range of differences that fit the data).
+
+```{r effect}
+e <- tibble(label = c(sprintf("Each nucleus counted once (%s)", comma(sum(cells))),
+                      sprintf("One share per donor (%d)", nrow(d))),
+            est = 100 * c(diff(rev(pt_cells$estimate)), diff(rev(t_raw$estimate))),
+            lo = 100 * c(pt_cells$conf.int[1], t_raw$conf.int[1]), hi = 100 * c(pt_cells$conf.int[2], t_raw$conf.int[2]),
+            color = c(CELL_COLOR, DONOR_COLOR))
+e$hover <- sprintf("<b>%s</b><br>AD is %.1f points higher<br>95%% CI %.1f to %.1f", e$label, e$est, e$lo, e$hi)
+plot_estimates(e, "Difference in GPNMB-high share, AD minus no AD (percentage points)")
+```
+
+**Both bars agree on the size of the effect. Which one is honest about how sure we are?**
+
+::: {.callout-important collapse="true"}
+## Reveal: still there, now with honest uncertainty
+Yes, the finding holds with one number per donor: p = `r fmt_p(t_tr$p.value)` (t-test) and `r fmt_p(w_d$p.value)`
+(Wilcoxon). That's strong evidence, but the p-value is about **`r round(log10(t_tr$p.value / chi_cells$p.value))` zeros less extreme** than the p = `r fmt_p(chi_cells$p.value)` from Step 2.
+The data didn't change; the count of independent observations did.
+
+The **size** of the effect barely moves. On average, AD donors have about `r sprintf("%.1f", e$est[2])` percentage points more
+GPNMB-high microglia (`r pct(t_raw$estimate[2])` → `r pct(t_raw$estimate[1])` of their microglia). The difference is in the
+**confidence interval**. Counting nuclei gives `r sprintf("%.1f to %.1f", e$lo[1], e$hi[1])` points, far too narrow.
+Counting donors gives `r sprintf("%.1f to %.1f", e$lo[2], e$hi[2])`. Always report an estimate with its interval. The
+p-value alone hides how big the effect is, and how sure you can be about it.
+
+**Which pathology levels differ?** The Kruskal-Wallis test only says that *at least one* level differs. Pairwise
+Wilcoxon tests with a **Holm** adjustment (because we're making six comparisons) say which:
+High differs from Not AD (adjusted p = `r fmt_p(pw["High", "Not AD"])`) and from Low (`r fmt_p(pw["High", "Low"])`).
+The other pairs aren't clearly different with this many donors (adjusted p from `r fmt_p(min(pw_other))` to `r fmt_p(max(pw_other))`).
+:::
+
+## Step 5: Who else is different?
+
+The AD donors don't differ only in pathology. Many have **dementia**, many carry **APOE4** (the biggest genetic risk factor
+for AD), and they may differ in age or sex. Any of these could be behind the GPNMB-high shift.
+
+**First, a categorical question: are APOE4 carriers more common in the AD group?** Both variables are yes/no, so we
+use a table of donors.
+
+```{r apoe}
+knitr::kable(cbind(apoe, Total = rowSums(apoe)))
+```
+
+::: {.callout-important collapse="true"}
+## Reveal: chi-squared or Fisher?
+**Every one** of the `r sum(apoe["APOE4 carrier", ])` APOE4 carriers has AD pathology. The chi-squared test needs every **expected**
+count (what you'd see if the two were unrelated) to be at least 5. The smallest here is
+`r sprintf("%.1f", min(apoe_exp))`, just above the line, so both tests are fine: chi-squared p =
+`r fmt_p(suppressWarnings(chisq.test(apoe))$p.value)` and Fisher's exact test p = `r fmt_p(fisher.test(apoe)$p.value)`.
+With a few fewer donors, only Fisher's would be safe. Sex, by contrast, is spread evenly across the groups
+(Fisher p = `r fmt_p(fisher.test(sex_ad)$p.value)`).
+:::
+
+**Now dementia.** Do donors with dementia have more GPNMB-high microglia? Here is the estimated effect of dementia from two
+linear regressions on the transformed share: dementia **alone**, and dementia **adjusted** for pathology, age, sex and APOE4.
+
+```{r dementia}
+e2 <- tibble(label = c("Dementia alone", "Dementia, adjusted for<br>pathology, age, sex, APOE4"),
+             est = c(co(m1, "cognitive_statusDementia", 1), co(m2, "cognitive_statusDementia", 1)),
+             lo = c(ci(m1, "cognitive_statusDementia")[1], ci(m2, "cognitive_statusDementia")[1]),
+             hi = c(ci(m1, "cognitive_statusDementia")[2], ci(m2, "cognitive_statusDementia")[2]),
+             p = c(co(m1, "cognitive_statusDementia", 4), co(m2, "cognitive_statusDementia", 4)),
+             color = c("#999999", DONOR_COLOR))
+e2$hover <- sprintf("<b>%s</b><br>estimate %.3f<br>95%% CI %.3f to %.3f<br>p = %s", gsub("<br>", " ", e2$label),
+                    e2$est, e2$lo, e2$hi, fmt_p(e2$p))
+plot_estimates(e2, "Effect of dementia on the transformed GPNMB-high share")
+```
+
+**What happens to the dementia effect once pathology is in the model? Why might that be?**
+
+::: {.callout-important collapse="true"}
+## Reveal: pathology explains about half of it
+Alone, dementia has a clear effect (estimate `r sprintf("%.3f", e2$est[1])`, p = `r fmt_p(e2$p[1])`). Adjusted, it
+**shrinks by about half** (`r sprintf("%.3f", e2$est[2])`, p = `r fmt_p(e2$p[2])`, with a confidence interval that
+nearly touches zero). Pathology stays strong in the adjusted model (High vs. Not AD p =
+`r fmt_p(co(m2, "ADNCHigh", 4))`). Age, sex and APOE4 have no clear effect.
+
+Why? Dementia and pathology travel together: `r dem_tab["Dementia", "High"]` of the `r sum(dem_tab[, "High"])`
+High-pathology donors had dementia, and none of the `r sum(dem_tab[, "Not AD"])` Not AD donors did. Much of the dementia
+effect was really the pathology effect. A variable that is linked to both the group you compare **and** the outcome is
+called a **confounder**. Adjusting for it in `lm()` asks: *among donors with the same pathology, age, sex and APOE4,
+does dementia still matter?*
+
+```{mermaid}
+flowchart LR
+  P["AD pathology<br>(plaques and tangles)"] --> D["Dementia"]
+  P --> M["More GPNMB-high<br>microglia"]
+  D -. "small link left<br>after adjusting" .-> M
+```
+
+A model can't draw these arrows for you. They come from what you know about the biology. Adjusting also can't tell which way
+an arrow points: do the microglia respond to the plaques, or help make them? Answering that needs a different kind of study (see Discuss).
+:::
+
+## Step 6: A p-value for every gene
+
+In Step 3 we ran `r n_genes` tests at once. Even with nothing going on, about 5% of them, around
+`r round(0.05 * n_genes)` genes, will pass p < 0.05 by luck. A **multiple-testing correction** handles this. The
+**Benjamini-Hochberg (BH)** method raises the bar so that, among the genes you call significant, only about 5% are
+expected to be false.
+
+Here are the p-values for one of the made-up splits. When nothing is going on, p-values are spread **evenly** from 0 to 1,
+so the bars should be flat.
+
+```{r phist}
+plot_p_hist(pv)
+```
+
+**Switch between the two versions. Does the BH correction rescue the "each nucleus counted once" test?**
+
+::: {.callout-important collapse="true"}
+## Reveal: correction fixes the number of tests, not the wrong n
+Counting each nucleus once, the p-values **pile up near 0**: `r sum(pv$p_cell < 0.05)` genes have p < 0.05, and
+**`r bh_cell` still pass BH**. With one average per donor the bars are flat: `r sum(pv$p_donor < 0.05)` genes have p < 0.05
+and **`r bh_donor`** pass BH. Over all 20 random splits, per-nucleus tests left an average of
+`r round(mean(fk_all$bh_cell))` genes after BH; per-donor tests left `r sprintf("%.2f", mean(fk_all$bh_donor))`.
+
+BH assumes each p-value is honest. When every p-value is too small because the n is wrong, the correction can't fix it.
+:::
+
+## Audit the claim
+
+For each statement, decide whether **the analysis above supports it** or whether it **needs more analysis**, and say what.
+
+1. "p = `r fmt_p(chi_cells$p.value)` across `r comma(sum(cells))` nuclei, so this is a rock-solid finding."
+2. "The Wilcoxon test makes no assumption about the shape of the data, so it doesn't matter that the cells come from the same donors."
+3. "After adjusting for pathology, dementia is only just significant, so dementia has nothing to do with GPNMB-high microglia."
+4. "We corrected for multiple testing, so the per-nucleus results are safe."
+5. "GPNMB-high microglia rise with pathology, so they cause Alzheimer's disease."
+
+::: {.callout-important collapse="true"}
+## Reveal: one way to answer
+1. **Not supported as stated.** The finding holds, but the evidence is the `r nrow(d)` donors (p = `r fmt_p(t_tr$p.value)`),
+   not `r comma(sum(cells))` nuclei. That p-value overstates the certainty by a huge margin (Steps 3–4).
+2. **Not supported.** Wilcoxon drops the bell-curve assumption, but it still assumes **independent** observations. Step 3
+   used Wilcoxon and still got about `r sprintf("%.0f%%", mean(fk_all$pct_cell))` false hits.
+3. **Not supported.** The adjusted estimate is smaller but still above zero. "Smaller after adjusting" isn't "no
+   effect", and with `r nrow(d)` donors we can't measure a small effect precisely.
+4. **Not supported.** BH can't fix p-values that are all too small (Step 6).
+5. **Not shown.** This is an association in brains studied after death. The arrow could point the other way, with plaques drawing the
+   microglia in, or both could come from something else.
+:::
+
+## Discuss
+
+- Our study ([Lee, …, Porras, …, Roussos, medRxiv](https://doi.org/10.1101/2023.10.25.23297558)) tested microglia
+  subtype proportions against AD in more than 1,400 donors. Before you believe a claim like that in any paper, what would
+  you check? (Hint: what is n, and what was adjusted for?)
+- Which came first, the plaques or the GPNMB-high microglia? What kind of study could tell? Think about time (following
+  people or mouse models over years), experiments (changing the microglia and watching the plaques), and genetics (people
+  born with variants that change microglia). Questions like this belong to **causal inference**. **Fine mapping**, which narrows a
+  genetic association down to the variant that causes it, is another tool for them. It needs genotype data, so we'll come back to it with the public datasets later in the course.
+- Averaging nuclei per donor throws away information: a donor with 900 microglia counts the same as one with 136.
+  When might that matter? (Later in the course you'll meet models that keep every cell but still know which donor it came from.)
+- In Step 3, made-up groups still gave real differences between *donors*. Next week is about **data integration**, which
+  deals with differences between donors and batches. Is a donor difference a nuisance or biology?
+
+## Try it in R
+
+The [coding worksheet](worksheet.qmd) walks through every step with the tests from this week's lecture: `t.test`,
+`wilcox.test`, `kruskal.test`, `pairwise.wilcox.test`, `chisq.test`, `fisher.test` and `lm`. No new packages.
+
+<details><summary>Where this data comes from</summary>
+The nuclei are SEA-AD microglia and perivascular macrophages from the dorsolateral prefrontal cortex (Gabitto et al. 2024,
+<a href="https://doi.org/10.1038/s41593-024-01774-5"><i>Nat Neurosci</i></a>; CC-BY 4.0), the same donors as week 2
+(young "Reference" donors excluded). Each donor's shares use **all** of their `r comma(sum(d$n_microglia))` microglia nuclei,
+not the 350-per-type sample on the week 2 map. "GPNMB-high" is SEA-AD's <code>Micro-PVM_3-SEAAD</code>, which has our GPNMB subtype's markers.
+The made-up groups test (Steps 3 and 6) uses the week 2 sample of `r comma(1973)` nuclei and the `r n_genes` genes detected in more than
+10% of them, with each nucleus's normalized expression. The script is <code>data-raw/05-basic-stats.R</code> in the
+<a href="https://github.com/chrisporras/creigs-ta-workshops">GitHub repo</a>.
+</details>

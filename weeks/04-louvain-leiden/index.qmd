@@ -239,7 +239,8 @@ For each statement, decide whether **the analysis above shows it** or whether it
 The [coding worksheet](worksheet.qmd) walks you through this detective story: build the graph, run Louvain and
 Leiden, find the culprit, and fix it. You'll need one new package, `igraph`.
 
-Next week is about **data integration**: what to do when differences between donors or labs get in the way.
+Next week is about **statistics**: how to test a finding like this one honestly, when every donor gives you many cells. Week 6 is about
+**data integration**: what to do when differences between donors or labs get in the way.
 
 <details><summary>Where this data comes from</summary>
 The nuclei are the week 2 SEA-AD whole-brain sample (Gabitto et al. 2024,

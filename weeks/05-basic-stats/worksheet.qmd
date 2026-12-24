@@ -1,0 +1,238 @@
+---
+title: "Week 5 worksheet: test a microglia finding, one donor at a time"
+subtitle: "Optional coding assignment · Basic statistical methods"
+execute:
+  eval: false
+---
+
+::: {.callout-tip}
+## Get started
+1. Do the [explore page](index.qmd) first.
+2. [Download this worksheet](https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/05-basic-stats/worksheet.qmd)
+   (right-click → *Save link as…*) and open it in RStudio.
+3. No new packages this week. Every test is built into R. You'll need `tidyverse` and `Matrix` from earlier weeks; see
+   [Setup](../../setup.qmd).
+4. Run the chunks in order, filling in each `___`.
+:::
+
+You'll ask whether GPNMB-high microglia become more common with Alzheimer's pathology, first by counting nuclei and then
+by counting donors. You'll use the same R functions as this week's lecture.
+
+## 0. Load the data
+
+```{r}
+library(tidyverse)
+library(Matrix)   # sparse matrices; load it before reading the expression data
+
+base_url <- "https://raw.githubusercontent.com/chrisporras/creigs-ta-workshops/main/weeks/"
+donors <- read_csv(paste0(base_url, "05-basic-stats/data/donors.csv"))
+donors
+```
+
+`donors` has one row per donor: their AD pathology (`ADNC`), dementia (`cognitive_status`), age group, sex and APOE4
+status, plus two counts from **all** of their microglia nuclei: `n_microglia` (total) and `n_gpnmb` (how many are GPNMB-high).
+
+Let's add a few columns we'll need. `factor()` sets the order of the groups. The first level becomes the
+**reference** group that the others are compared with.
+
+```{r}
+donors <- donors |>
+  mutate(share = n_gpnmb / n_microglia,                              # GPNMB-high share of the donor's microglia
+         AD = ifelse(ADNC %in% c("Intermediate", "High"), "AD", "No AD"),
+         ADNC = factor(ADNC, levels = c("Not AD", "Low", "Intermediate", "High")),
+         cognitive_status = factor(cognitive_status, levels = c("No dementia", "Dementia")))
+count(donors, ADNC)
+count(donors, AD)
+```
+
+## 1. Look first
+
+Before any test, look at the data. What does one donor's share look like, across pathology levels?
+
+```{r}
+ggplot(donors, aes(x = ADNC, y = 100 * share)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, height = 0) +
+  labs(x = "AD pathology", y = "GPNMB-high share of microglia (%)") +
+  theme_minimal()
+
+donors |> group_by(ADNC) |> summarise(median_share = median(___), donors = n())
+
+hist(donors$share, breaks = 20)
+```
+
+**Q1.** In this analysis, what is **one observation**? Does the share look like a bell curve? Which tests from the
+lecture fit a comparison of **two** groups (AD vs. no AD), and which fit **four** pathology levels?
+
+## 2. The per-nucleus test
+
+Pool all the nuclei into one table: GPNMB-high or not, from an AD donor or not.
+
+```{r}
+cells <- donors |>
+  group_by(AD) |>
+  summarise(gpnmb = sum(n_gpnmb), other = sum(n_microglia - n_gpnmb))
+cells
+
+cell_table <- as.matrix(cells[, c("gpnmb", "other")])
+rownames(cell_table) <- cells$AD
+cell_table
+
+chisq.test(___)
+sum(cell_table)   # how many observations did the test use?
+```
+
+**Q2.** What p-value do you get? How many observations did the test think it had? How many people did those nuclei come from?
+
+## 3. Made-up groups
+
+To check whether a test can be trusted, give it groups that mean nothing. We'll use the week 2 sample of 1,973 microglia
+nuclei, which has each nucleus's gene expression.
+
+```{r}
+meta <- read_csv(paste0(base_url, "02-umap/data/meta_microglia.csv"))
+expr <- as.matrix(readRDS(url(paste0(base_url, "02-umap/data/expr_microglia.rds"))))
+expr <- expr[, colMeans(expr > 0) > 0.1]   # keep genes detected in more than 10% of nuclei
+dim(expr)
+
+table(meta$donor_id)   # nuclei per donor
+```
+
+Split the 80 donors at random into two groups of 40. `set.seed()` makes the "random" split the same every time, so your
+numbers match ours.
+
+```{r}
+donor_ids <- sort(unique(meta$donor_id))
+set.seed(4)
+fake_group <- sample(donor_ids, 40)
+
+# A helper: run a Wilcoxon test on every column (gene), comparing rows in the group with rows outside it
+test_genes <- function(values, in_group) {
+  apply(values, 2, function(v) wilcox.test(v[in_group], v[!in_group], exact = FALSE)$p.value)
+}
+```
+
+**Way 1: each nucleus counted once.**
+
+```{r}
+in_group_cells <- meta$donor_id %in% fake_group
+p_cell <- test_genes(expr, in_group_cells)
+mean(p_cell < 0.05)   # fraction of genes with p < 0.05
+```
+
+**Way 2: one average per donor.** `aggregate()` averages every gene over each donor's nuclei.
+
+```{r}
+donor_means <- aggregate(expr, by = list(donor = meta$donor_id), FUN = mean)
+dim(donor_means)   # one row per donor; the first column is the donor ID
+
+in_group_donors <- donor_means$donor %in% ___
+p_donor <- test_genes(as.matrix(donor_means[, -1]), in_group_donors)
+mean(p_donor < 0.05)
+```
+
+**Q3.** What fraction of genes is "significant" each way? The groups are made up, so about 5% should pass by chance. Which
+way of counting gets that right? Why is the other one wrong?
+
+*Try it:* change the seed (for example `set.seed(1)`) and run this step again. Do the numbers change? Does the pattern?
+
+## 4. One number per donor
+
+Back to the real question, now with one share per donor. As in the lecture, the t-test uses the **arcsine square-root**
+transformation of the shares, and the Wilcoxon test uses `exact = FALSE` because some shares are tied.
+
+```{r}
+ad_share <- donors$share[donors$AD == "AD"]
+noad_share <- donors$share[donors$AD == "No AD"]
+
+t.test(asin(sqrt(ad_share)), asin(sqrt(___)))
+wilcox.test(ad_share, noad_share, exact = FALSE)
+```
+
+The transformed scale is hard to read, so for the **size** of the effect, run the t-test on the plain shares. Its
+confidence interval is then in units of share (multiply by 100 for percentage points).
+
+```{r}
+effect <- t.test(ad_share, noad_share)
+100 * effect$estimate   # mean share in each group (%)
+100 * effect$conf.int   # 95% CI for the difference (percentage points)
+
+# Compare: the same difference, counting each nucleus once
+by_cell <- prop.test(cell_table[, "gpnmb"], rowSums(cell_table))
+100 * by_cell$conf.int
+```
+
+Now all four pathology levels.
+
+```{r}
+kruskal.test(share ~ ADNC, data = donors)
+pairwise.wilcox.test(donors$share, donors$ADNC, p.adjust.method = "___", exact = FALSE)
+```
+
+**Q4.** Is the AD difference still significant with one number per donor? Report it as an **estimate with a 95% CI**. How
+does its CI compare with the per-nucleus one? Which pathology levels differ from each other?
+
+## 5. Two categorical variables
+
+Are APOE4 carriers more common among AD donors? Both are yes/no variables, so make a table of donors.
+
+```{r}
+apoe_table <- table(APOE4 = donors$APOE4, AD = donors$AD)
+apoe_table
+
+chisq.test(apoe_table)$expected   # counts you'd expect if APOE4 and AD were unrelated
+chisq.test(apoe_table)
+fisher.test(___)
+```
+
+**Q5.** What is unusual about this table? Are all the expected counts at least 5? Which test would you report, and why?
+Try the same thing for `sex`.
+
+## 6. Adjust for the other differences
+
+Do donors with **dementia** have more GPNMB-high microglia? First alone, then adjusted for pathology, age, sex and APOE4.
+
+```{r}
+fit_alone <- lm(asin(sqrt(share)) ~ cognitive_status, data = donors)
+summary(fit_alone)
+confint(fit_alone)
+
+fit_adjusted <- lm(asin(sqrt(share)) ~ cognitive_status + ADNC + age_group + sex + ___, data = donors)
+summary(fit_adjusted)
+confint(fit_adjusted)
+
+table(donors$cognitive_status, donors$ADNC)
+```
+
+**Q6.** What happens to the `cognitive_statusDementia` estimate, its CI and its p-value after adjusting? Use the last table to
+explain why. Does that mean dementia "has nothing to do with" GPNMB-high microglia?
+
+**Bonus A (many genes at once).** In Step 3 you ran 714 tests. Correct them with the Benjamini-Hochberg method. How many genes
+pass at 0.05 each way? Does the correction rescue the per-nucleus test?
+
+```{r}
+sum(p.adjust(p_cell, method = "BH") < 0.05)
+sum(p.adjust(p_donor, method = "___") < 0.05)
+
+hist(p_cell, breaks = 20)    # with nothing going on, this should be flat
+hist(p_donor, breaks = 20)
+```
+
+**Bonus B (ANOVA).** Compare the four pathology levels with one-way ANOVA on the transformed shares, then `TukeyHSD()`. Do you
+reach the same conclusions as with Kruskal-Wallis and the Holm-adjusted Wilcoxon tests?
+
+```{r}
+fit_aov <- aov(asin(sqrt(share)) ~ ADNC, data = donors)
+summary(fit_aov)
+TukeyHSD(___)
+```
+
+---
+
+::: {.callout-caution collapse="true"}
+## Finished? Check your answers
+Only open the solutions after you've had a real go at every question. Getting stuck and then working it out
+is where the learning happens. This isn't graded, so there's nothing to gain by peeking early.
+
+[→ Week 5 solutions](solutions.qmd)
+:::

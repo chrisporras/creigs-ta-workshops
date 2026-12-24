@@ -8,7 +8,7 @@ This repo holds the TA session materials for the CREiGS 11-week **asynchronous o
 
 ## Structure
 
-The repo is a **Quarto website** published to GitHub Pages at `chrisporras.github.io/creigs-ta-workshops`. The URL is printed as a QR code on the slides, so **don't rename `weeks/01-pca/index.qmd`** or change the site path.
+The repo is a **Quarto website** published to GitHub Pages. Since week 5 the TA's own domain is used on slides and QR codes: `https://christianporras.com/creigs-ta-workshops/` (the old `chrisporras.github.io/creigs-ta-workshops` redirects there, so earlier decks still work). The URL is printed as a QR code on the slides, so **don't rename `weeks/01-pca/index.qmd`** or change the site path.
 
 Each week has a folder `weeks/NN-topic/` containing:
 - `index.qmd`: the **explore page**. It sets `echo: false` and holds the story and interactive plots, so students need nothing installed.
@@ -86,6 +86,25 @@ Work through these in order. `ROADMAP.md` has the status and the plan for the ne
 - Deck (local only): `slides/04-louvain-leiden/` holds `New_cell_type_or_new_donor.pptx`, `build_deck.py`, `CHANGES.md`,
   `PRESENTER_GUIDE.md`, `img/` and the QR code.
 
+## Week 5 statistics data: things that aren't obvious
+
+- **The schedule's weeks 5 and 6 are swapped** (TA decision, 2026-12-23): week 5 = basic statistical methods, week 6 = data
+  integration. The faculty deck still says "Week 6".
+- `data-raw/05-basic-stats.R` downloads nothing. It reads the week 2 microglia files and writes `donors.csv` (80 donors, counts from
+  **all** ~41k nuclei in `microglia_supertype_counts.csv`, not the capped map sample), `fake_splits.csv` and `pvalues.csv`, then
+  sources `data-raw/05-slide_figures.R`. It runs for about 40 seconds.
+- "GPNMB-high" = `Micro-PVM_3-SEAAD`. "AD" = ADNC Intermediate or High (59 donors); "no AD" = Not AD or Low (21).
+- Made-up groups: `donor_ids <- sort(unique(meta$donor_id))`, then `set.seed(s); sample(donor_ids, 40)`. The explore page shows 20 seeds;
+  the worksheet and solutions use **seed 4**, which is close to the average (28.6% vs. 3.9%; 99 vs. 0 genes after BH). Seed 1 is milder (11%).
+  Genes: detected in > 10% of the 1,973 nuclei (714). Per-donor tests use the mean of each gene over a donor's nuclei.
+- The solutions check that their p-values match `pvalues.csv` (`stopifnot`), so the worksheet, solutions and page stay in step.
+- Base R tests only, as in the lecture. Shares are transformed with `asin(sqrt())` for t-tests, ANOVA and `lm()`; effect sizes and CIs
+  use plain shares (`t.test` on shares; `prop.test` for the per-nucleus CI) so they read in percentage points.
+- `cognitive_status` is a factor with "No dementia" first, so the `lm()` term is `cognitive_statusDementia`.
+- Mermaid diagrams (`{mermaid}` chunks) draw the test checklist and the confounding arrows on the explore page.
+- Deck (local only): `slides/05-basic-stats/` holds `Count_donors_not_cells.pptx`, `build_deck.py`, `CHANGES.md`, `PRESENTER_GUIDE.md`,
+  `img/` (including `paper_fig2B.png` from week 2) and the QR code to the christianporras.com URL.
+
 ## Commands
 
 ```sh
@@ -97,6 +116,7 @@ quarto publish gh-pages
 Rscript data-raw/01-pca_from_legacy.R ../legacy/repos/creigs_ta_2023/kennewick-pca/data   # regenerate week 1 data
 Rscript data-raw/03-knn.R              # regenerate week 3 data (reads the week 2 files)
 Rscript data-raw/04-clustering.R       # regenerate week 4 data (reads the week 2 files)
+Rscript data-raw/05-basic-stats.R      # regenerate week 5 data (reads the week 2 files)
 ~/.venvs/creigs/bin/python -I slides/03-knn/build_deck.py   # rebuild a week's deck and CHANGES.md
 ```
 

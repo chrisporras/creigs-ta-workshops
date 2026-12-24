@@ -196,5 +196,5 @@ About **`r pct(obs)`** of a nucleus's neighbors come from its own donor, compare
 `r pct(chance)` if donors didn't matter. Part of that is biology (each donor has their own mix of
 supertypes), and the explore page shows it holds **within** a supertype too. Whether the rest is a technical
 **batch effect** or real person-to-person biology can't be told from the graph alone. That's the question
-week 5 (data integration) takes on.
+week 6 (data integration) takes on.
 :::

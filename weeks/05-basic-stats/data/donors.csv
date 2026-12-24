@@ -1,0 +1,81 @@
+donor_id,ADNC,braak,cognitive_status,age_group,sex,APOE4,n_microglia,n_gpnmb
+H19.33.004,Not AD,Braak IV,No dementia,78 to 89 years old,female,N,361,4
+H20.33.002,Not AD,Braak IV,No dementia,90+ years old,female,N,741,3
+H20.33.035,Not AD,Braak IV,No dementia,90+ years old,female,N,714,9
+H20.33.044,Not AD,Braak V,No dementia,78 to 89 years old,male,N,376,6
+H21.33.003,Not AD,Braak 0,No dementia,78 to 89 years old,male,N,812,0
+H21.33.004,Not AD,Braak II,No dementia,90+ years old,male,N,533,4
+H21.33.011,Not AD,Braak IV,No dementia,78 to 89 years old,female,N,417,3
+H21.33.023,Not AD,Braak IV,No dementia,90+ years old,male,N,501,2
+H21.33.041,Not AD,Braak IV,No dementia,90+ years old,female,N,519,0
+H20.33.001,Low,Braak IV,No dementia,78 to 89 years old,male,N,474,6
+H20.33.012,Low,Braak III,No dementia,90+ years old,female,N,747,9
+H21.33.001,Low,Braak III,Dementia,78 to 89 years old,male,N,318,12
+H21.33.015,Low,Braak IV,No dementia,90+ years old,male,N,1237,8
+H21.33.016,Low,Braak IV,Dementia,90+ years old,female,N,239,2
+H21.33.018,Low,Braak II,Dementia,78 to 89 years old,female,N,548,6
+H21.33.019,Low,Braak 0,No dementia,65 to 77 years old,male,N,158,2
+H21.33.028,Low,Braak II,No dementia,65 to 77 years old,male,N,745,3
+H21.33.032,Low,Braak IV,No dementia,90+ years old,female,N,553,2
+H21.33.037,Low,Braak IV,No dementia,78 to 89 years old,female,N,276,0
+H21.33.038,Low,Braak III,No dementia,78 to 89 years old,female,N,433,4
+H21.33.043,Low,Braak II,Dementia,90+ years old,female,N,373,1
+H20.33.005,Intermediate,Braak IV,No dementia,90+ years old,female,N,230,8
+H20.33.013,Intermediate,Braak IV,No dementia,90+ years old,male,N,410,10
+H20.33.014,Intermediate,Braak IV,No dementia,78 to 89 years old,female,N,289,1
+H20.33.015,Intermediate,Braak V,Dementia,78 to 89 years old,male,N,678,21
+H20.33.016,Intermediate,Braak IV,Dementia,90+ years old,female,N,523,5
+H20.33.019,Intermediate,Braak III,No dementia,78 to 89 years old,female,Y,447,24
+H20.33.024,Intermediate,Braak V,No dementia,90+ years old,male,N,494,16
+H20.33.027,Intermediate,Braak IV,No dementia,90+ years old,female,N,241,14
+H20.33.034,Intermediate,Braak IV,No dementia,78 to 89 years old,female,N,294,8
+H20.33.040,Intermediate,Braak IV,Dementia,90+ years old,male,N,614,33
+H21.33.005,Intermediate,Braak V,Dementia,90+ years old,male,N,427,7
+H21.33.006,Intermediate,Braak IV,No dementia,90+ years old,male,Y,308,11
+H21.33.012,Intermediate,Braak IV,Dementia,90+ years old,female,Y,855,2
+H21.33.014,Intermediate,Braak IV,No dementia,90+ years old,male,N,405,24
+H21.33.021,Intermediate,Braak III,Dementia,90+ years old,male,N,305,4
+H21.33.022,Intermediate,Braak VI,No dementia,78 to 89 years old,female,N,391,1
+H21.33.025,Intermediate,Braak IV,No dementia,78 to 89 years old,female,N,400,1
+H21.33.030,Intermediate,Braak III,No dementia,78 to 89 years old,male,Y,352,4
+H21.33.044,Intermediate,Braak VI,Dementia,78 to 89 years old,female,N,628,58
+H21.33.047,Intermediate,Braak V,No dementia,90+ years old,male,N,136,0
+H20.33.004,High,Braak V,Dementia,78 to 89 years old,male,Y,498,60
+H20.33.008,High,Braak V,No dementia,90+ years old,female,Y,295,15
+H20.33.011,High,Braak V,Dementia,90+ years old,female,Y,480,13
+H20.33.017,High,Braak VI,Dementia,65 to 77 years old,male,N,946,83
+H20.33.018,High,Braak VI,Dementia,78 to 89 years old,female,Y,700,109
+H20.33.020,High,Braak VI,Dementia,78 to 89 years old,male,Y,1096,31
+H20.33.025,High,Braak V,No dementia,90+ years old,male,N,1090,35
+H20.33.026,High,Braak VI,Dementia,65 to 77 years old,female,Y,561,16
+H20.33.028,High,Braak V,Dementia,90+ years old,female,N,1079,70
+H20.33.029,High,Braak V,Dementia,90+ years old,female,N,333,5
+H20.33.030,High,Braak V,No dementia,78 to 89 years old,female,Y,557,5
+H20.33.031,High,Braak VI,Dementia,78 to 89 years old,female,N,735,11
+H20.33.032,High,Braak V,No dementia,90+ years old,male,N,1048,3
+H20.33.033,High,Braak VI,Dementia,65 to 77 years old,male,N,575,23
+H20.33.036,High,Braak V,No dementia,90+ years old,female,N,607,7
+H20.33.037,High,Braak V,Dementia,90+ years old,female,N,527,23
+H20.33.038,High,Braak V,Dementia,90+ years old,female,N,630,57
+H20.33.039,High,Braak V,No dementia,90+ years old,female,N,527,26
+H20.33.041,High,Braak V,Dementia,90+ years old,female,N,427,5
+H20.33.045,High,Braak VI,Dementia,65 to 77 years old,female,Y,262,32
+H20.33.046,High,Braak VI,Dementia,90+ years old,male,N,245,17
+H21.33.002,High,Braak VI,Dementia,65 to 77 years old,female,Y,532,10
+H21.33.007,High,Braak V,Dementia,78 to 89 years old,female,N,448,26
+H21.33.008,High,Braak V,Dementia,90+ years old,female,N,528,60
+H21.33.013,High,Braak V,Dementia,90+ years old,female,Y,565,23
+H21.33.017,High,Braak V,Dementia,90+ years old,female,N,612,26
+H21.33.020,High,Braak V,Dementia,78 to 89 years old,male,N,285,50
+H21.33.026,High,Braak V,No dementia,90+ years old,female,Y,297,5
+H21.33.027,High,Braak V,Dementia,90+ years old,male,Y,529,8
+H21.33.029,High,Braak V,Dementia,78 to 89 years old,male,Y,458,28
+H21.33.031,High,Braak V,Dementia,78 to 89 years old,male,Y,157,4
+H21.33.033,High,Braak V,No dementia,78 to 89 years old,female,Y,721,8
+H21.33.034,High,Braak VI,Dementia,90+ years old,female,Y,357,10
+H21.33.035,High,Braak V,No dementia,90+ years old,female,N,288,12
+H21.33.036,High,Braak V,No dementia,90+ years old,female,N,218,5
+H21.33.040,High,Braak V,No dementia,78 to 89 years old,male,Y,467,38
+H21.33.042,High,Braak V,Dementia,90+ years old,female,Y,504,1
+H21.33.045,High,Braak VI,Dementia,90+ years old,female,Y,622,20
+H21.33.046,High,Braak V,Dementia,90+ years old,male,N,879,73
