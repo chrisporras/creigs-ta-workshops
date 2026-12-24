@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Count donors, not cells: testing a microglia finding – CREiGS TA Workshops</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-a98ec624fb63d9b712fc3a6f62e2b305.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<link href="../../site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="../../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="../../site_libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="../../site_libs/typedarray-0.1/typedarray.min.js"></script>
+<script src="../../site_libs/jquery-3.5.1/jquery.min.js"></script>
+<link href="../../site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="../../site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="../../site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
+<script src="../../site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">CREiGS TA Workshops</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../setup.html"> 
+<span class="menu-text">Setup</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-weeks-1–2-pca--umap" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Weeks 1–2: PCA &amp; UMAP</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-weeks-1–2-pca--umap">    
+        <li>
+    <a class="dropdown-item" href="../../weeks/01-pca/index.html">
+ <span class="dropdown-text">Week 1: PCA &amp; ancestry explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/01-pca/worksheet.html">
+ <span class="dropdown-text">Week 1: coding worksheet</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/02-umap/index.html">
+ <span class="dropdown-text">Week 2: UMAP &amp; brain cells explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/02-umap/worksheet.html">
+ <span class="dropdown-text">Week 2: coding worksheet</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-weeks-3–4-knn--clustering" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Weeks 3–4: kNN &amp; clustering</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-weeks-3–4-knn--clustering">    
+        <li>
+    <a class="dropdown-item" href="../../weeks/03-knn/index.html">
+ <span class="dropdown-text">Week 3: kNN &amp; label transfer explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/03-knn/worksheet.html">
+ <span class="dropdown-text">Week 3: coding worksheet</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/04-louvain-leiden/index.html">
+ <span class="dropdown-text">Week 4: clustering explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/04-louvain-leiden/worksheet.html">
+ <span class="dropdown-text">Week 4: coding worksheet</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-weeks-5–8-statistics--integration" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Weeks 5–8: statistics &amp; integration</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-weeks-5–8-statistics--integration">    
+        <li>
+    <a class="dropdown-item" href="../../weeks/05-basic-stats/index.html">
+ <span class="dropdown-text">Week 5: basic statistics explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/05-basic-stats/worksheet.html">
+ <span class="dropdown-text">Week 5: coding worksheet</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#step-1-look-before-you-test" id="toc-step-1-look-before-you-test" class="nav-link active" data-scroll-target="#step-1-look-before-you-test">Step 1: Look before you test</a></li>
+  <li><a href="#step-2-the-tempting-test" id="toc-step-2-the-tempting-test" class="nav-link" data-scroll-target="#step-2-the-tempting-test">Step 2: The tempting test</a></li>
+  <li><a href="#step-3-a-question-with-no-answer" id="toc-step-3-a-question-with-no-answer" class="nav-link" data-scroll-target="#step-3-a-question-with-no-answer">Step 3: A question with no answer</a></li>
+  <li><a href="#step-4-ask-again-one-number-per-donor" id="toc-step-4-ask-again-one-number-per-donor" class="nav-link" data-scroll-target="#step-4-ask-again-one-number-per-donor">Step 4: Ask again, one number per donor</a></li>
+  <li><a href="#step-5-who-else-is-different" id="toc-step-5-who-else-is-different" class="nav-link" data-scroll-target="#step-5-who-else-is-different">Step 5: Who else is different?</a></li>
+  <li><a href="#step-6-a-p-value-for-every-gene" id="toc-step-6-a-p-value-for-every-gene" class="nav-link" data-scroll-target="#step-6-a-p-value-for-every-gene">Step 6: A p-value for every gene</a></li>
+  <li><a href="#audit-the-claim" id="toc-audit-the-claim" class="nav-link" data-scroll-target="#audit-the-claim">Audit the claim</a></li>
+  <li><a href="#discuss" id="toc-discuss" class="nav-link" data-scroll-target="#discuss">Discuss</a></li>
+  <li><a href="#try-it-in-r" id="toc-try-it-in-r" class="nav-link" data-scroll-target="#try-it-in-r">Try it in R</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Count donors, not cells: testing a microglia finding</h1>
+<p class="subtitle lead">Week 5 · TA session activity</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>In week 4 you learned that a cluster is a <strong>question, not an answer</strong>. This week we take one of those questions and <strong>test</strong> it. Our microglia study (<a href="https://doi.org/10.1101/2023.10.25.23297558">Lee, …, Porras, …, Roussos, medRxiv</a>) found that a microglia subtype marked by the gene <strong>GPNMB</strong> becomes more common as Alzheimer’s disease (AD) gets worse. In week 2 you met the same kind of cell in the public SEA-AD atlas, where it’s called <code>Micro-PVM_3</code>.</p>
+<p><strong>Do GPNMB-high microglia become more common with AD pathology in SEA-AD?</strong> We’ll answer it with the statistical tests you already know. Along the way we’ll find a trap that catches many single-cell papers, and learn how to step around it.</p>
+<p>The data: <strong>41,187 microglia nuclei</strong> from <strong>80 donors</strong>. Each donor’s <strong>AD pathology</strong> (ADNC: <em>Not AD</em>, <em>Low</em>, <em>Intermediate</em> or <em>High</em>) was scored from their brain tissue after death. We call <em>Intermediate</em> and <em>High</em> “AD” and the other two “no AD”, which gives 59 AD donors and 21 without.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+How to use these plots
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Hover</strong> over any point or bar to see its numbers.</li>
+<li>Use the <strong>buttons</strong> above a plot to switch between versions of it.</li>
+<li><strong>Drag</strong> to zoom in; <strong>double-click</strong> to reset.</li>
+<li>Each step asks a question. Make a guess before you open the <strong>Reveal</strong>.</li>
+</ul>
+</div>
+</div>
+<section id="step-1-look-before-you-test" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-look-before-you-test">Step 1: Look before you test</h2>
+<p>Before choosing a test, look at the data and ask <strong>what one observation is</strong>. Here, each dot is <strong>one donor</strong>: the share of that person’s microglia that are GPNMB-high.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-4567664ad0e30c27d8af" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-4567664ad0e30c27d8af">{"x":{"visdat":{"19b75d1716e535":["function () ","plotlyVisDat"]},"cur_data":"19b75d1716e535","attrs":{"19b75d1716e535":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1,1,1,1,1,1,1,1,1],"y":[1.10803324099723,0.40485829959514169,1.2605042016806722,1.5957446808510638,0,0.75046904315196994,0.71942446043165476,0.39920159680638717,0],"type":"box","boxpoints":false,"name":"Not AD","fillcolor":"rgba(0,0,0,0)","line":{"color":"#777777"},"hoverinfo":"skip","showlegend":false,"inherit":true},"19b75d1716e535.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[0.91558311873115605,0.95396460386924442,1.0262272108066828,1.1469548043981195,0.89260549517348409,1.1434202865883707,1.1600830966979265,1.0578872052952648,1.0464810558035968],"y":[1.10803324099723,0.40485829959514169,1.2605042016806722,1.5957446808510638,0,0.75046904315196994,0.71942446043165476,0.39920159680638717,0],"type":"scatter","mode":"markers","name":"Not AD","text":["<b>Donor H19.33.004<\/b><br>Not AD pathology, no dementia<br>  4 of   361 microglia are GPNMB-high (1.1%)","<b>Donor H20.33.002<\/b><br>Not AD pathology, no dementia<br>  3 of   741 microglia are GPNMB-high (0.4%)","<b>Donor H20.33.035<\/b><br>Not AD pathology, no dementia<br>  9 of   714 microglia are GPNMB-high (1.3%)","<b>Donor H20.33.044<\/b><br>Not AD pathology, no dementia<br>  6 of   376 microglia are GPNMB-high (1.6%)","<b>Donor H21.33.003<\/b><br>Not AD pathology, no dementia<br>  0 of   812 microglia are GPNMB-high (0.0%)","<b>Donor H21.33.004<\/b><br>Not AD pathology, no dementia<br>  4 of   533 microglia are GPNMB-high (0.8%)","<b>Donor H21.33.011<\/b><br>Not AD pathology, no dementia<br>  3 of   417 microglia are GPNMB-high (0.7%)","<b>Donor H21.33.023<\/b><br>Not AD pathology, no dementia<br>  2 of   501 microglia are GPNMB-high (0.4%)","<b>Donor H21.33.041<\/b><br>Not AD pathology, no dementia<br>  0 of   519 microglia are GPNMB-high (0.0%)"],"hoverinfo":"text","showlegend":false,"marker":{"color":"#999999","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"inherit":true},"19b75d1716e535.2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[2,2,2,2,2,2,2,2,2,2,2,2],"y":[1.2658227848101267,1.2048192771084338,3.7735849056603774,0.64672594987873888,0.83682008368200833,1.0948905109489051,1.2658227848101267,0.40268456375838929,0.36166365280289331,0,0.92378752886836024,0.26809651474530832],"type":"box","boxpoints":false,"name":"Low","fillcolor":"rgba(0,0,0,0)","line":{"color":"#777777"},"hoverinfo":"skip","showlegend":false,"inherit":true},"19b75d1716e535.3":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1.8422430573683233,1.8941508469637482,1.8835604309104383,2.0673282247968019,1.9582773385569454,2.0971429111994802,1.9991717271506786,2.0783426629751922,2.1770861941389739,1.9568126645963639,2.0998802796751259,2.1564938831981273],"y":[1.2658227848101267,1.2048192771084338,3.7735849056603774,0.64672594987873888,0.83682008368200833,1.0948905109489051,1.2658227848101267,0.40268456375838929,0.36166365280289331,0,0.92378752886836024,0.26809651474530832],"type":"scatter","mode":"markers","name":"Low","text":["<b>Donor H20.33.001<\/b><br>Low pathology, no dementia<br>  6 of   474 microglia are GPNMB-high (1.3%)","<b>Donor H20.33.012<\/b><br>Low pathology, no dementia<br>  9 of   747 microglia are GPNMB-high (1.2%)","<b>Donor H21.33.001<\/b><br>Low pathology, dementia<br> 12 of   318 microglia are GPNMB-high (3.8%)","<b>Donor H21.33.015<\/b><br>Low pathology, no dementia<br>  8 of 1,237 microglia are GPNMB-high (0.6%)","<b>Donor H21.33.016<\/b><br>Low pathology, dementia<br>  2 of   239 microglia are GPNMB-high (0.8%)","<b>Donor H21.33.018<\/b><br>Low pathology, dementia<br>  6 of   548 microglia are GPNMB-high (1.1%)","<b>Donor H21.33.019<\/b><br>Low pathology, no dementia<br>  2 of   158 microglia are GPNMB-high (1.3%)","<b>Donor H21.33.028<\/b><br>Low pathology, no dementia<br>  3 of   745 microglia are GPNMB-high (0.4%)","<b>Donor H21.33.032<\/b><br>Low pathology, no dementia<br>  2 of   553 microglia are GPNMB-high (0.4%)","<b>Donor H21.33.037<\/b><br>Low pathology, no dementia<br>  0 of   276 microglia are GPNMB-high (0.0%)","<b>Donor H21.33.038<\/b><br>Low pathology, no dementia<br>  4 of   433 microglia are GPNMB-high (0.9%)","<b>Donor H21.33.043<\/b><br>Low pathology, dementia<br>  1 of   373 microglia are GPNMB-high (0.3%)"],"hoverinfo":"text","showlegend":false,"marker":{"color":"#F0E442","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"inherit":true},"19b75d1716e535.4":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"y":[3.4782608695652173,2.4390243902439024,0.34602076124567477,3.0973451327433628,0.95602294455066927,5.3691275167785237,3.2388663967611335,5.809128630705394,2.7210884353741496,5.3745928338762221,1.639344262295082,3.5714285714285712,0.23391812865497078,5.9259259259259265,1.3114754098360655,0.25575447570332482,0.25,1.1363636363636365,9.2356687898089174,0],"type":"box","boxpoints":false,"name":"Intermediate","fillcolor":"rgba(0,0,0,0)","line":{"color":"#777777"},"hoverinfo":"skip","showlegend":false,"inherit":true},"19b75d1716e535.5":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[2.8963713076617568,3.054602555790916,2.8651998345460741,2.9161994407419116,2.9590010733157395,2.8248205199372025,2.9576596645452082,3.1330887044593689,2.9425256388075649,2.9935488415695728,3.035843697153032,2.997674870537594,2.8870383365079761,3.1178543946985156,3.0606480257492512,3.1059263498615475,2.8588597053196283,3.0805359405744821,2.9680587946716694,3.1155406658817082],"y":[3.4782608695652173,2.4390243902439024,0.34602076124567477,3.0973451327433628,0.95602294455066927,5.3691275167785237,3.2388663967611335,5.809128630705394,2.7210884353741496,5.3745928338762221,1.639344262295082,3.5714285714285712,0.23391812865497078,5.9259259259259265,1.3114754098360655,0.25575447570332482,0.25,1.1363636363636365,9.2356687898089174,0],"type":"scatter","mode":"markers","name":"Intermediate","text":["<b>Donor H20.33.005<\/b><br>Intermediate pathology, no dementia<br>  8 of   230 microglia are GPNMB-high (3.5%)","<b>Donor H20.33.013<\/b><br>Intermediate pathology, no dementia<br> 10 of   410 microglia are GPNMB-high (2.4%)","<b>Donor H20.33.014<\/b><br>Intermediate pathology, no dementia<br>  1 of   289 microglia are GPNMB-high (0.3%)","<b>Donor H20.33.015<\/b><br>Intermediate pathology, dementia<br> 21 of   678 microglia are GPNMB-high (3.1%)","<b>Donor H20.33.016<\/b><br>Intermediate pathology, dementia<br>  5 of   523 microglia are GPNMB-high (1.0%)","<b>Donor H20.33.019<\/b><br>Intermediate pathology, no dementia<br> 24 of   447 microglia are GPNMB-high (5.4%)","<b>Donor H20.33.024<\/b><br>Intermediate pathology, no dementia<br> 16 of   494 microglia are GPNMB-high (3.2%)","<b>Donor H20.33.027<\/b><br>Intermediate pathology, no dementia<br> 14 of   241 microglia are GPNMB-high (5.8%)","<b>Donor H20.33.034<\/b><br>Intermediate pathology, no dementia<br>  8 of   294 microglia are GPNMB-high (2.7%)","<b>Donor H20.33.040<\/b><br>Intermediate pathology, dementia<br> 33 of   614 microglia are GPNMB-high (5.4%)","<b>Donor H21.33.005<\/b><br>Intermediate pathology, dementia<br>  7 of   427 microglia are GPNMB-high (1.6%)","<b>Donor H21.33.006<\/b><br>Intermediate pathology, no dementia<br> 11 of   308 microglia are GPNMB-high (3.6%)","<b>Donor H21.33.012<\/b><br>Intermediate pathology, dementia<br>  2 of   855 microglia are GPNMB-high (0.2%)","<b>Donor H21.33.014<\/b><br>Intermediate pathology, no dementia<br> 24 of   405 microglia are GPNMB-high (5.9%)","<b>Donor H21.33.021<\/b><br>Intermediate pathology, dementia<br>  4 of   305 microglia are GPNMB-high (1.3%)","<b>Donor H21.33.022<\/b><br>Intermediate pathology, no dementia<br>  1 of   391 microglia are GPNMB-high (0.3%)","<b>Donor H21.33.025<\/b><br>Intermediate pathology, no dementia<br>  1 of   400 microglia are GPNMB-high (0.2%)","<b>Donor H21.33.030<\/b><br>Intermediate pathology, no dementia<br>  4 of   352 microglia are GPNMB-high (1.1%)","<b>Donor H21.33.044<\/b><br>Intermediate pathology, dementia<br> 58 of   628 microglia are GPNMB-high (9.2%)","<b>Donor H21.33.047<\/b><br>Intermediate pathology, no dementia<br>  0 of   136 microglia are GPNMB-high (0.0%)"],"hoverinfo":"text","showlegend":false,"marker":{"color":"#E69F00","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"inherit":true},"19b75d1716e535.6":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],"y":[12.048192771084338,5.0847457627118651,2.7083333333333335,8.7737843551797035,15.571428571428573,2.8284671532846715,3.2110091743119269,2.8520499108734403,6.487488415199258,1.5015015015015014,0.89766606822262118,1.4965986394557822,0.2862595419847328,4,1.1532125205930808,4.3643263757115749,9.0476190476190474,4.9335863377609108,1.1709601873536302,12.213740458015266,6.9387755102040813,1.8796992481203008,5.8035714285714288,11.363636363636363,4.0707964601769913,4.2483660130718954,17.543859649122805,1.6835016835016834,1.5122873345935728,6.1135371179039302,2.547770700636943,1.1095700416088765,2.801120448179272,4.1666666666666661,2.2935779816513762,8.1370449678800867,0.1984126984126984,3.215434083601286,8.3048919226393618],"type":"box","boxpoints":false,"name":"High","fillcolor":"rgba(0,0,0,0)","line":{"color":"#777777"},"hoverinfo":"skip","showlegend":false,"inherit":true},"19b75d1716e535.7":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[4.0529416697751728,4.1018557944241909,4.0190930721908806,4.0106990488711745,4.1041682434082034,3.8283992328401655,3.9918028234131633,4.0836329459212717,4.0693833603337408,3.9919430639687925,4.1300354116596285,3.9777149586006999,3.908127019731328,3.845444456972182,3.8558078176621349,3.9338578145857901,4.0067083347495647,4.0583218275103716,3.9664588673878463,4.1486353327333925,3.9256972141936419,3.9852636614535002,3.9396620827075095,4.054313368145376,3.9128860410582273,3.9922762893792241,4.095871841432527,3.8503288891725242,4.1351156788133085,3.9420662576239556,4.1221985260676597,3.9448060560971498,3.9401589750871064,3.9914864482264965,4.1411914009042086,4.131162209426984,3.9603962356504052,4.0998354515805842,4.1658224789984528],"y":[12.048192771084338,5.0847457627118651,2.7083333333333335,8.7737843551797035,15.571428571428573,2.8284671532846715,3.2110091743119269,2.8520499108734403,6.487488415199258,1.5015015015015014,0.89766606822262118,1.4965986394557822,0.2862595419847328,4,1.1532125205930808,4.3643263757115749,9.0476190476190474,4.9335863377609108,1.1709601873536302,12.213740458015266,6.9387755102040813,1.8796992481203008,5.8035714285714288,11.363636363636363,4.0707964601769913,4.2483660130718954,17.543859649122805,1.6835016835016834,1.5122873345935728,6.1135371179039302,2.547770700636943,1.1095700416088765,2.801120448179272,4.1666666666666661,2.2935779816513762,8.1370449678800867,0.1984126984126984,3.215434083601286,8.3048919226393618],"type":"scatter","mode":"markers","name":"High","text":["<b>Donor H20.33.004<\/b><br>High pathology, dementia<br> 60 of   498 microglia are GPNMB-high (12.0%)","<b>Donor H20.33.008<\/b><br>High pathology, no dementia<br> 15 of   295 microglia are GPNMB-high (5.1%)","<b>Donor H20.33.011<\/b><br>High pathology, dementia<br> 13 of   480 microglia are GPNMB-high (2.7%)","<b>Donor H20.33.017<\/b><br>High pathology, dementia<br> 83 of   946 microglia are GPNMB-high (8.8%)","<b>Donor H20.33.018<\/b><br>High pathology, dementia<br>109 of   700 microglia are GPNMB-high (15.6%)","<b>Donor H20.33.020<\/b><br>High pathology, dementia<br> 31 of 1,096 microglia are GPNMB-high (2.8%)","<b>Donor H20.33.025<\/b><br>High pathology, no dementia<br> 35 of 1,090 microglia are GPNMB-high (3.2%)","<b>Donor H20.33.026<\/b><br>High pathology, dementia<br> 16 of   561 microglia are GPNMB-high (2.9%)","<b>Donor H20.33.028<\/b><br>High pathology, dementia<br> 70 of 1,079 microglia are GPNMB-high (6.5%)","<b>Donor H20.33.029<\/b><br>High pathology, dementia<br>  5 of   333 microglia are GPNMB-high (1.5%)","<b>Donor H20.33.030<\/b><br>High pathology, no dementia<br>  5 of   557 microglia are GPNMB-high (0.9%)","<b>Donor H20.33.031<\/b><br>High pathology, dementia<br> 11 of   735 microglia are GPNMB-high (1.5%)","<b>Donor H20.33.032<\/b><br>High pathology, no dementia<br>  3 of 1,048 microglia are GPNMB-high (0.3%)","<b>Donor H20.33.033<\/b><br>High pathology, dementia<br> 23 of   575 microglia are GPNMB-high (4.0%)","<b>Donor H20.33.036<\/b><br>High pathology, no dementia<br>  7 of   607 microglia are GPNMB-high (1.2%)","<b>Donor H20.33.037<\/b><br>High pathology, dementia<br> 23 of   527 microglia are GPNMB-high (4.4%)","<b>Donor H20.33.038<\/b><br>High pathology, dementia<br> 57 of   630 microglia are GPNMB-high (9.0%)","<b>Donor H20.33.039<\/b><br>High pathology, no dementia<br> 26 of   527 microglia are GPNMB-high (4.9%)","<b>Donor H20.33.041<\/b><br>High pathology, dementia<br>  5 of   427 microglia are GPNMB-high (1.2%)","<b>Donor H20.33.045<\/b><br>High pathology, dementia<br> 32 of   262 microglia are GPNMB-high (12.2%)","<b>Donor H20.33.046<\/b><br>High pathology, dementia<br> 17 of   245 microglia are GPNMB-high (6.9%)","<b>Donor H21.33.002<\/b><br>High pathology, dementia<br> 10 of   532 microglia are GPNMB-high (1.9%)","<b>Donor H21.33.007<\/b><br>High pathology, dementia<br> 26 of   448 microglia are GPNMB-high (5.8%)","<b>Donor H21.33.008<\/b><br>High pathology, dementia<br> 60 of   528 microglia are GPNMB-high (11.4%)","<b>Donor H21.33.013<\/b><br>High pathology, dementia<br> 23 of   565 microglia are GPNMB-high (4.1%)","<b>Donor H21.33.017<\/b><br>High pathology, dementia<br> 26 of   612 microglia are GPNMB-high (4.2%)","<b>Donor H21.33.020<\/b><br>High pathology, dementia<br> 50 of   285 microglia are GPNMB-high (17.5%)","<b>Donor H21.33.026<\/b><br>High pathology, no dementia<br>  5 of   297 microglia are GPNMB-high (1.7%)","<b>Donor H21.33.027<\/b><br>High pathology, dementia<br>  8 of   529 microglia are GPNMB-high (1.5%)","<b>Donor H21.33.029<\/b><br>High pathology, dementia<br> 28 of   458 microglia are GPNMB-high (6.1%)","<b>Donor H21.33.031<\/b><br>High pathology, dementia<br>  4 of   157 microglia are GPNMB-high (2.5%)","<b>Donor H21.33.033<\/b><br>High pathology, no dementia<br>  8 of   721 microglia are GPNMB-high (1.1%)","<b>Donor H21.33.034<\/b><br>High pathology, dementia<br> 10 of   357 microglia are GPNMB-high (2.8%)","<b>Donor H21.33.035<\/b><br>High pathology, no dementia<br> 12 of   288 microglia are GPNMB-high (4.2%)","<b>Donor H21.33.036<\/b><br>High pathology, no dementia<br>  5 of   218 microglia are GPNMB-high (2.3%)","<b>Donor H21.33.040<\/b><br>High pathology, no dementia<br> 38 of   467 microglia are GPNMB-high (8.1%)","<b>Donor H21.33.042<\/b><br>High pathology, dementia<br>  1 of   504 microglia are GPNMB-high (0.2%)","<b>Donor H21.33.045<\/b><br>High pathology, dementia<br> 20 of   622 microglia are GPNMB-high (3.2%)","<b>Donor H21.33.046<\/b><br>High pathology, dementia<br> 73 of   879 microglia are GPNMB-high (8.3%)"],"hoverinfo":"text","showlegend":false,"marker":{"color":"#D55E00","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"xaxis":{"domain":[0,1],"automargin":true,"title":"AD pathology (ADNC)","tickvals":[1,2,3,4],"ticktext":["Not AD<br>(9 donors)","Low<br>(12 donors)","Intermediate<br>(20 donors)","High<br>(39 donors)"],"zeroline":false},"yaxis":{"domain":[0,1],"automargin":true,"title":"GPNMB-high share of the donor's microglia (%)","rangemode":"tozero"},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["lasso2d","select2d"]},"data":[{"fillcolor":"rgba(0,0,0,0)","x":[1,1,1,1,1,1,1,1,1],"y":[1.10803324099723,0.40485829959514169,1.2605042016806722,1.5957446808510638,0,0.75046904315196994,0.71942446043165476,0.39920159680638717,0],"type":"box","boxpoints":false,"name":"Not AD","line":{"color":"#777777"},"hoverinfo":["skip","skip","skip","skip","skip","skip","skip","skip","skip"],"showlegend":false,"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"xaxis":"x","yaxis":"y","frame":null},{"x":[0.91558311873115605,0.95396460386924442,1.0262272108066828,1.1469548043981195,0.89260549517348409,1.1434202865883707,1.1600830966979265,1.0578872052952648,1.0464810558035968],"y":[1.10803324099723,0.40485829959514169,1.2605042016806722,1.5957446808510638,0,0.75046904315196994,0.71942446043165476,0.39920159680638717,0],"type":"scatter","mode":"markers","name":"Not AD","text":["<b>Donor H19.33.004<\/b><br>Not AD pathology, no dementia<br>  4 of   361 microglia are GPNMB-high (1.1%)","<b>Donor H20.33.002<\/b><br>Not AD pathology, no dementia<br>  3 of   741 microglia are GPNMB-high (0.4%)","<b>Donor H20.33.035<\/b><br>Not AD pathology, no dementia<br>  9 of   714 microglia are GPNMB-high (1.3%)","<b>Donor H20.33.044<\/b><br>Not AD pathology, no dementia<br>  6 of   376 microglia are GPNMB-high (1.6%)","<b>Donor H21.33.003<\/b><br>Not AD pathology, no dementia<br>  0 of   812 microglia are GPNMB-high (0.0%)","<b>Donor H21.33.004<\/b><br>Not AD pathology, no dementia<br>  4 of   533 microglia are GPNMB-high (0.8%)","<b>Donor H21.33.011<\/b><br>Not AD pathology, no dementia<br>  3 of   417 microglia are GPNMB-high (0.7%)","<b>Donor H21.33.023<\/b><br>Not AD pathology, no dementia<br>  2 of   501 microglia are GPNMB-high (0.4%)","<b>Donor H21.33.041<\/b><br>Not AD pathology, no dementia<br>  0 of   519 microglia are GPNMB-high (0.0%)"],"hoverinfo":["text","text","text","text","text","text","text","text","text"],"showlegend":false,"marker":{"color":"#999999","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"line":{"color":"rgba(255,127,14,1)"},"xaxis":"x","yaxis":"y","frame":null},{"fillcolor":"rgba(0,0,0,0)","x":[2,2,2,2,2,2,2,2,2,2,2,2],"y":[1.2658227848101267,1.2048192771084338,3.7735849056603774,0.64672594987873888,0.83682008368200833,1.0948905109489051,1.2658227848101267,0.40268456375838929,0.36166365280289331,0,0.92378752886836024,0.26809651474530832],"type":"box","boxpoints":false,"name":"Low","line":{"color":"#777777"},"hoverinfo":["skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip"],"showlegend":false,"marker":{"color":"rgba(44,160,44,1)","line":{"color":"rgba(44,160,44,1)"}},"xaxis":"x","yaxis":"y","frame":null},{"x":[1.8422430573683233,1.8941508469637482,1.8835604309104383,2.0673282247968019,1.9582773385569454,2.0971429111994802,1.9991717271506786,2.0783426629751922,2.1770861941389739,1.9568126645963639,2.0998802796751259,2.1564938831981273],"y":[1.2658227848101267,1.2048192771084338,3.7735849056603774,0.64672594987873888,0.83682008368200833,1.0948905109489051,1.2658227848101267,0.40268456375838929,0.36166365280289331,0,0.92378752886836024,0.26809651474530832],"type":"scatter","mode":"markers","name":"Low","text":["<b>Donor H20.33.001<\/b><br>Low pathology, no dementia<br>  6 of   474 microglia are GPNMB-high (1.3%)","<b>Donor H20.33.012<\/b><br>Low pathology, no dementia<br>  9 of   747 microglia are GPNMB-high (1.2%)","<b>Donor H21.33.001<\/b><br>Low pathology, dementia<br> 12 of   318 microglia are GPNMB-high (3.8%)","<b>Donor H21.33.015<\/b><br>Low pathology, no dementia<br>  8 of 1,237 microglia are GPNMB-high (0.6%)","<b>Donor H21.33.016<\/b><br>Low pathology, dementia<br>  2 of   239 microglia are GPNMB-high (0.8%)","<b>Donor H21.33.018<\/b><br>Low pathology, dementia<br>  6 of   548 microglia are GPNMB-high (1.1%)","<b>Donor H21.33.019<\/b><br>Low pathology, no dementia<br>  2 of   158 microglia are GPNMB-high (1.3%)","<b>Donor H21.33.028<\/b><br>Low pathology, no dementia<br>  3 of   745 microglia are GPNMB-high (0.4%)","<b>Donor H21.33.032<\/b><br>Low pathology, no dementia<br>  2 of   553 microglia are GPNMB-high (0.4%)","<b>Donor H21.33.037<\/b><br>Low pathology, no dementia<br>  0 of   276 microglia are GPNMB-high (0.0%)","<b>Donor H21.33.038<\/b><br>Low pathology, no dementia<br>  4 of   433 microglia are GPNMB-high (0.9%)","<b>Donor H21.33.043<\/b><br>Low pathology, dementia<br>  1 of   373 microglia are GPNMB-high (0.3%)"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text"],"showlegend":false,"marker":{"color":"#F0E442","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"line":{"color":"rgba(214,39,40,1)"},"xaxis":"x","yaxis":"y","frame":null},{"fillcolor":"rgba(0,0,0,0)","x":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"y":[3.4782608695652173,2.4390243902439024,0.34602076124567477,3.0973451327433628,0.95602294455066927,5.3691275167785237,3.2388663967611335,5.809128630705394,2.7210884353741496,5.3745928338762221,1.639344262295082,3.5714285714285712,0.23391812865497078,5.9259259259259265,1.3114754098360655,0.25575447570332482,0.25,1.1363636363636365,9.2356687898089174,0],"type":"box","boxpoints":false,"name":"Intermediate","line":{"color":"#777777"},"hoverinfo":["skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip"],"showlegend":false,"marker":{"color":"rgba(148,103,189,1)","line":{"color":"rgba(148,103,189,1)"}},"xaxis":"x","yaxis":"y","frame":null},{"x":[2.8963713076617568,3.054602555790916,2.8651998345460741,2.9161994407419116,2.9590010733157395,2.8248205199372025,2.9576596645452082,3.1330887044593689,2.9425256388075649,2.9935488415695728,3.035843697153032,2.997674870537594,2.8870383365079761,3.1178543946985156,3.0606480257492512,3.1059263498615475,2.8588597053196283,3.0805359405744821,2.9680587946716694,3.1155406658817082],"y":[3.4782608695652173,2.4390243902439024,0.34602076124567477,3.0973451327433628,0.95602294455066927,5.3691275167785237,3.2388663967611335,5.809128630705394,2.7210884353741496,5.3745928338762221,1.639344262295082,3.5714285714285712,0.23391812865497078,5.9259259259259265,1.3114754098360655,0.25575447570332482,0.25,1.1363636363636365,9.2356687898089174,0],"type":"scatter","mode":"markers","name":"Intermediate","text":["<b>Donor H20.33.005<\/b><br>Intermediate pathology, no dementia<br>  8 of   230 microglia are GPNMB-high (3.5%)","<b>Donor H20.33.013<\/b><br>Intermediate pathology, no dementia<br> 10 of   410 microglia are GPNMB-high (2.4%)","<b>Donor H20.33.014<\/b><br>Intermediate pathology, no dementia<br>  1 of   289 microglia are GPNMB-high (0.3%)","<b>Donor H20.33.015<\/b><br>Intermediate pathology, dementia<br> 21 of   678 microglia are GPNMB-high (3.1%)","<b>Donor H20.33.016<\/b><br>Intermediate pathology, dementia<br>  5 of   523 microglia are GPNMB-high (1.0%)","<b>Donor H20.33.019<\/b><br>Intermediate pathology, no dementia<br> 24 of   447 microglia are GPNMB-high (5.4%)","<b>Donor H20.33.024<\/b><br>Intermediate pathology, no dementia<br> 16 of   494 microglia are GPNMB-high (3.2%)","<b>Donor H20.33.027<\/b><br>Intermediate pathology, no dementia<br> 14 of   241 microglia are GPNMB-high (5.8%)","<b>Donor H20.33.034<\/b><br>Intermediate pathology, no dementia<br>  8 of   294 microglia are GPNMB-high (2.7%)","<b>Donor H20.33.040<\/b><br>Intermediate pathology, dementia<br> 33 of   614 microglia are GPNMB-high (5.4%)","<b>Donor H21.33.005<\/b><br>Intermediate pathology, dementia<br>  7 of   427 microglia are GPNMB-high (1.6%)","<b>Donor H21.33.006<\/b><br>Intermediate pathology, no dementia<br> 11 of   308 microglia are GPNMB-high (3.6%)","<b>Donor H21.33.012<\/b><br>Intermediate pathology, dementia<br>  2 of   855 microglia are GPNMB-high (0.2%)","<b>Donor H21.33.014<\/b><br>Intermediate pathology, no dementia<br> 24 of   405 microglia are GPNMB-high (5.9%)","<b>Donor H21.33.021<\/b><br>Intermediate pathology, dementia<br>  4 of   305 microglia are GPNMB-high (1.3%)","<b>Donor H21.33.022<\/b><br>Intermediate pathology, no dementia<br>  1 of   391 microglia are GPNMB-high (0.3%)","<b>Donor H21.33.025<\/b><br>Intermediate pathology, no dementia<br>  1 of   400 microglia are GPNMB-high (0.2%)","<b>Donor H21.33.030<\/b><br>Intermediate pathology, no dementia<br>  4 of   352 microglia are GPNMB-high (1.1%)","<b>Donor H21.33.044<\/b><br>Intermediate pathology, dementia<br> 58 of   628 microglia are GPNMB-high (9.2%)","<b>Donor H21.33.047<\/b><br>Intermediate pathology, no dementia<br>  0 of   136 microglia are GPNMB-high (0.0%)"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"showlegend":false,"marker":{"color":"#E69F00","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"error_y":{"color":"rgba(140,86,75,1)"},"error_x":{"color":"rgba(140,86,75,1)"},"line":{"color":"rgba(140,86,75,1)"},"xaxis":"x","yaxis":"y","frame":null},{"fillcolor":"rgba(0,0,0,0)","x":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],"y":[12.048192771084338,5.0847457627118651,2.7083333333333335,8.7737843551797035,15.571428571428573,2.8284671532846715,3.2110091743119269,2.8520499108734403,6.487488415199258,1.5015015015015014,0.89766606822262118,1.4965986394557822,0.2862595419847328,4,1.1532125205930808,4.3643263757115749,9.0476190476190474,4.9335863377609108,1.1709601873536302,12.213740458015266,6.9387755102040813,1.8796992481203008,5.8035714285714288,11.363636363636363,4.0707964601769913,4.2483660130718954,17.543859649122805,1.6835016835016834,1.5122873345935728,6.1135371179039302,2.547770700636943,1.1095700416088765,2.801120448179272,4.1666666666666661,2.2935779816513762,8.1370449678800867,0.1984126984126984,3.215434083601286,8.3048919226393618],"type":"box","boxpoints":false,"name":"High","line":{"color":"#777777"},"hoverinfo":["skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip","skip"],"showlegend":false,"marker":{"color":"rgba(227,119,194,1)","line":{"color":"rgba(227,119,194,1)"}},"xaxis":"x","yaxis":"y","frame":null},{"x":[4.0529416697751728,4.1018557944241909,4.0190930721908806,4.0106990488711745,4.1041682434082034,3.8283992328401655,3.9918028234131633,4.0836329459212717,4.0693833603337408,3.9919430639687925,4.1300354116596285,3.9777149586006999,3.908127019731328,3.845444456972182,3.8558078176621349,3.9338578145857901,4.0067083347495647,4.0583218275103716,3.9664588673878463,4.1486353327333925,3.9256972141936419,3.9852636614535002,3.9396620827075095,4.054313368145376,3.9128860410582273,3.9922762893792241,4.095871841432527,3.8503288891725242,4.1351156788133085,3.9420662576239556,4.1221985260676597,3.9448060560971498,3.9401589750871064,3.9914864482264965,4.1411914009042086,4.131162209426984,3.9603962356504052,4.0998354515805842,4.1658224789984528],"y":[12.048192771084338,5.0847457627118651,2.7083333333333335,8.7737843551797035,15.571428571428573,2.8284671532846715,3.2110091743119269,2.8520499108734403,6.487488415199258,1.5015015015015014,0.89766606822262118,1.4965986394557822,0.2862595419847328,4,1.1532125205930808,4.3643263757115749,9.0476190476190474,4.9335863377609108,1.1709601873536302,12.213740458015266,6.9387755102040813,1.8796992481203008,5.8035714285714288,11.363636363636363,4.0707964601769913,4.2483660130718954,17.543859649122805,1.6835016835016834,1.5122873345935728,6.1135371179039302,2.547770700636943,1.1095700416088765,2.801120448179272,4.1666666666666661,2.2935779816513762,8.1370449678800867,0.1984126984126984,3.215434083601286,8.3048919226393618],"type":"scatter","mode":"markers","name":"High","text":["<b>Donor H20.33.004<\/b><br>High pathology, dementia<br> 60 of   498 microglia are GPNMB-high (12.0%)","<b>Donor H20.33.008<\/b><br>High pathology, no dementia<br> 15 of   295 microglia are GPNMB-high (5.1%)","<b>Donor H20.33.011<\/b><br>High pathology, dementia<br> 13 of   480 microglia are GPNMB-high (2.7%)","<b>Donor H20.33.017<\/b><br>High pathology, dementia<br> 83 of   946 microglia are GPNMB-high (8.8%)","<b>Donor H20.33.018<\/b><br>High pathology, dementia<br>109 of   700 microglia are GPNMB-high (15.6%)","<b>Donor H20.33.020<\/b><br>High pathology, dementia<br> 31 of 1,096 microglia are GPNMB-high (2.8%)","<b>Donor H20.33.025<\/b><br>High pathology, no dementia<br> 35 of 1,090 microglia are GPNMB-high (3.2%)","<b>Donor H20.33.026<\/b><br>High pathology, dementia<br> 16 of   561 microglia are GPNMB-high (2.9%)","<b>Donor H20.33.028<\/b><br>High pathology, dementia<br> 70 of 1,079 microglia are GPNMB-high (6.5%)","<b>Donor H20.33.029<\/b><br>High pathology, dementia<br>  5 of   333 microglia are GPNMB-high (1.5%)","<b>Donor H20.33.030<\/b><br>High pathology, no dementia<br>  5 of   557 microglia are GPNMB-high (0.9%)","<b>Donor H20.33.031<\/b><br>High pathology, dementia<br> 11 of   735 microglia are GPNMB-high (1.5%)","<b>Donor H20.33.032<\/b><br>High pathology, no dementia<br>  3 of 1,048 microglia are GPNMB-high (0.3%)","<b>Donor H20.33.033<\/b><br>High pathology, dementia<br> 23 of   575 microglia are GPNMB-high (4.0%)","<b>Donor H20.33.036<\/b><br>High pathology, no dementia<br>  7 of   607 microglia are GPNMB-high (1.2%)","<b>Donor H20.33.037<\/b><br>High pathology, dementia<br> 23 of   527 microglia are GPNMB-high (4.4%)","<b>Donor H20.33.038<\/b><br>High pathology, dementia<br> 57 of   630 microglia are GPNMB-high (9.0%)","<b>Donor H20.33.039<\/b><br>High pathology, no dementia<br> 26 of   527 microglia are GPNMB-high (4.9%)","<b>Donor H20.33.041<\/b><br>High pathology, dementia<br>  5 of   427 microglia are GPNMB-high (1.2%)","<b>Donor H20.33.045<\/b><br>High pathology, dementia<br> 32 of   262 microglia are GPNMB-high (12.2%)","<b>Donor H20.33.046<\/b><br>High pathology, dementia<br> 17 of   245 microglia are GPNMB-high (6.9%)","<b>Donor H21.33.002<\/b><br>High pathology, dementia<br> 10 of   532 microglia are GPNMB-high (1.9%)","<b>Donor H21.33.007<\/b><br>High pathology, dementia<br> 26 of   448 microglia are GPNMB-high (5.8%)","<b>Donor H21.33.008<\/b><br>High pathology, dementia<br> 60 of   528 microglia are GPNMB-high (11.4%)","<b>Donor H21.33.013<\/b><br>High pathology, dementia<br> 23 of   565 microglia are GPNMB-high (4.1%)","<b>Donor H21.33.017<\/b><br>High pathology, dementia<br> 26 of   612 microglia are GPNMB-high (4.2%)","<b>Donor H21.33.020<\/b><br>High pathology, dementia<br> 50 of   285 microglia are GPNMB-high (17.5%)","<b>Donor H21.33.026<\/b><br>High pathology, no dementia<br>  5 of   297 microglia are GPNMB-high (1.7%)","<b>Donor H21.33.027<\/b><br>High pathology, dementia<br>  8 of   529 microglia are GPNMB-high (1.5%)","<b>Donor H21.33.029<\/b><br>High pathology, dementia<br> 28 of   458 microglia are GPNMB-high (6.1%)","<b>Donor H21.33.031<\/b><br>High pathology, dementia<br>  4 of   157 microglia are GPNMB-high (2.5%)","<b>Donor H21.33.033<\/b><br>High pathology, no dementia<br>  8 of   721 microglia are GPNMB-high (1.1%)","<b>Donor H21.33.034<\/b><br>High pathology, dementia<br> 10 of   357 microglia are GPNMB-high (2.8%)","<b>Donor H21.33.035<\/b><br>High pathology, no dementia<br> 12 of   288 microglia are GPNMB-high (4.2%)","<b>Donor H21.33.036<\/b><br>High pathology, no dementia<br>  5 of   218 microglia are GPNMB-high (2.3%)","<b>Donor H21.33.040<\/b><br>High pathology, no dementia<br> 38 of   467 microglia are GPNMB-high (8.1%)","<b>Donor H21.33.042<\/b><br>High pathology, dementia<br>  1 of   504 microglia are GPNMB-high (0.2%)","<b>Donor H21.33.045<\/b><br>High pathology, dementia<br> 20 of   622 microglia are GPNMB-high (3.2%)","<b>Donor H21.33.046<\/b><br>High pathology, dementia<br> 73 of   879 microglia are GPNMB-high (8.3%)"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"showlegend":false,"marker":{"color":"#D55E00","size":9,"line":{"color":"#333333","width":0.69999999999999996}},"error_y":{"color":"rgba(127,127,127,1)"},"error_x":{"color":"rgba(127,127,127,1)"},"line":{"color":"rgba(127,127,127,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p><strong>Does the share go up with pathology? Do the dots look like a neat bell curve, or are they bunched up near zero with a few high values?</strong></p>
+<p>A short checklist helps you choose a test. We’ll come back to it in every step.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  A["What is ONE observation?&lt;br&gt;(a donor, not a nucleus)"] --&gt; B{"What kind of outcome?"}
+  B --&gt;|"a number&lt;br&gt;(a share, an expression level)"| C{"How many groups?"}
+  B --&gt;|"a category&lt;br&gt;(yes / no)"| F["Chi-squared test&lt;br&gt;Fisher's exact test if counts are small"]
+  C --&gt;|"2"| D["t-test&lt;br&gt;Wilcoxon rank-sum test"]
+  C --&gt;|"3 or more"| E["ANOVA&lt;br&gt;Kruskal-Wallis test&lt;br&gt;+ adjusted pairwise tests"]
+  C --&gt;|"other things differ too"| G["Linear regression, lm()"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reveal: what the data look like
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The share rises with pathology. The median donor has 0.7% GPNMB-high microglia with no AD pathology, 0.9% with low, 2.6% with intermediate and 4.0% with high pathology.</p>
+<p>The dots are <strong>not</strong> a bell curve. Shares can’t go below zero, most donors are close to it, and a few are much higher. 4 donors have no GPNMB-high microglia at all. That’s why we’ll use two kinds of test: a t-test on <strong>transformed</strong> shares (the arcsine square root, which spreads out values near zero) and a <strong>Wilcoxon</strong> test, which only uses the order of the values.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="step-2-the-tempting-test" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-the-tempting-test">Step 2: The tempting test</h2>
+<p>Here’s a quick way to answer the question: pool all the nuclei and count.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">GPNMB-high</th>
+<th style="text-align: right;">Other microglia</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">% GPNMB-high</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AD</td>
+<td style="text-align: right;">1,305</td>
+<td style="text-align: right;">28,807</td>
+<td style="text-align: right;">30,112</td>
+<td style="text-align: right;">4.3%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">No AD</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">10,989</td>
+<td style="text-align: right;">11,075</td>
+<td style="text-align: right;">0.8%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A chi-squared test on this table gives <strong>p = 5e-70</strong>. Written out, that’s a decimal point followed by 69 zeros before the first digit.</p>
+<p><strong>Would you put this p-value in a paper? How many observations did the test think it had?</strong> Make a guess, then go on to Step 3.</p>
+</section>
+<section id="step-3-a-question-with-no-answer" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-a-question-with-no-answer">Step 3: A question with no answer</h2>
+<p>To find out whether we can trust a test, give it a question where we <strong>know</strong> the answer is “no difference”.</p>
+<p>We split the 80 donors <strong>at random</strong> into two made-up groups of 40. The groups mean nothing, so no gene should really differ between them. Then, for each of 714 genes, we ran a Wilcoxon test between the groups in two ways:</p>
+<ul>
+<li><strong>Each nucleus counted once:</strong> every nucleus is one observation (1,973 nuclei).</li>
+<li><strong>One average per donor:</strong> first average each gene over each donor’s nuclei, then test the 80 averages.</li>
+</ul>
+<p>With p &lt; 0.05 as the cutoff, about <strong>5% of genes</strong> should come out “significant” by chance alone. We repeated this with 20 different random splits, and also with only a few nuclei kept from each donor.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-58166d53661c8cfb95dc" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-58166d53661c8cfb95dc">{"x":{"visdat":{"19b75dfe16419":["function () ","plotlyVisDat"]},"cur_data":"19b75dfe16419","attrs":{"19b75dfe16419":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[0.92437174238264563,1.0485697686299682,1.0175983203575014,0.92033246088773013,1.1065214413218201,1.1064339900761841,0.91099815441295506,1.0800277157500386,0.99232444372028117,1.0119960980117322,1.0126417760737241,0.93733474226668478,1.0625231951475143,0.92339682416990398,0.97726772349327806,1.0848516287095844,1.1143356374651194,0.93419811066240066,0.98675421498715876,0.89799506193026901,2.0388557020388545,1.9730118902213871,2.0808534024469556,1.9161203457787632,1.9633453397452831,1.9973055755347013,1.915819247085601,1.9656950216181577,2.1110345715843142,1.9117692807875573,1.8824994860962034,1.9195141380839049,2.0744461146742106,2.0885266488417984,2.0034276231192054,2.0305271087773145,2.0826629607379434,1.948368937820196,2.0401341554522516,1.9161127404868603,3.1156146869435908,2.9512825764343145,2.9076201780885458,2.9191682092286646,3.1065700339525937,3.0707673176564274,3.1139250954240563,2.963781218547374,3.0004727714136243,3.0744953430444002,2.8817061691358687,2.8835265386290847,3.044016821477562,3.1031328532285989,2.9460962876491248,3.0748463269136845,3.0686109390668572,3.117336517330259,3.0273486983031033,3.0504445752315221,4.0648066855780778,4.0928761977143582,4.0300292151235046,3.9424720084853471,4.0861775482818485,3.9849971204809846,3.9731547418236732,3.9907602652534844,3.9324820464104415,3.8958245225064458,3.9461682463996111,3.9544914633966983,3.8901221262477339,3.9243216311745344,3.9240095747634767,4.0613109799474474,3.9491343357227744,4.0882827189750968,3.9766342566348611,4.0174444008432326,4.964154217988253,5.0412797427922484,4.8860120855644347,4.9762642490863804,4.9279943671822544,5.0855660002119842,5.113163702841848,4.9576933848299083,5.0559659440070392,4.9616163776442406,5.1144212443009023,4.9752839388512076,4.9711997310258447,5.0144930312596259,4.9913139629922805,4.927226438391954,4.9824664166569708,4.9023260449990627,4.90767419045791,4.9856075970083475],"y":[5.5,3.5,5.5,3.6000000000000001,3.2000000000000002,4.0999999999999996,3.2000000000000002,3.2000000000000002,6.7000000000000002,3.7999999999999998,4.2000000000000002,3.6000000000000001,6.2000000000000002,3.6000000000000001,5.7000000000000002,4.7999999999999998,4.2000000000000002,12.9,7.2999999999999998,4.2999999999999998,8.0999999999999996,4.0999999999999996,7.5999999999999996,7.0999999999999996,11.5,9.4000000000000004,4.2999999999999998,11.199999999999999,17.5,5.5999999999999996,5.2999999999999998,7.7999999999999998,5.7000000000000002,7.7999999999999998,6,4.0999999999999996,3.6000000000000001,4.5,4.7999999999999998,4.7999999999999998,8.3000000000000007,6,9.8000000000000007,9.4000000000000004,10.4,9.6999999999999993,9,11.800000000000001,10.800000000000001,6.5999999999999996,11.1,11.6,10.199999999999999,15.699999999999999,9.0999999999999996,5.2999999999999998,6.2000000000000002,10.199999999999999,7,10.6,9.9000000000000004,11.300000000000001,18.100000000000001,16.899999999999999,17.600000000000001,16.5,13.300000000000001,18.600000000000001,21.600000000000001,15.4,13.6,19.699999999999999,16.800000000000001,16.800000000000001,18.600000000000001,9.0999999999999996,9.9000000000000004,14.6,16.5,13.6,10.9,36,32.799999999999997,28.600000000000001,30.399999999999999,32.399999999999999,15.300000000000001,26.899999999999999,41.200000000000003,25.5,28,26.899999999999999,32.600000000000001,26.199999999999999,27.600000000000001,12.199999999999999,18.899999999999999,26.600000000000001,33.799999999999997,32.600000000000001],"type":"scatter","mode":"markers","legendgroup":"cell","showlegend":false,"marker":{"color":"#D55E00","size":6,"opacity":0.34999999999999998},"text":["Split 1: 5.5% of genes","Split 2: 3.5% of genes","Split 3: 5.5% of genes","Split 4: 3.6% of genes","Split 5: 3.2% of genes","Split 6: 4.1% of genes","Split 7: 3.2% of genes","Split 8: 3.2% of genes","Split 9: 6.7% of genes","Split 10: 3.8% of genes","Split 11: 4.2% of genes","Split 12: 3.6% of genes","Split 13: 6.2% of genes","Split 14: 3.6% of genes","Split 15: 5.7% of genes","Split 16: 4.8% of genes","Split 17: 4.2% of genes","Split 18: 12.9% of genes","Split 19: 7.3% of genes","Split 20: 4.3% of genes","Split 1: 8.1% of genes","Split 2: 4.1% of genes","Split 3: 7.6% of genes","Split 4: 7.1% of genes","Split 5: 11.5% of genes","Split 6: 9.4% of genes","Split 7: 4.3% of genes","Split 8: 11.2% of genes","Split 9: 17.5% of genes","Split 10: 5.6% of genes","Split 11: 5.3% of genes","Split 12: 7.8% of genes","Split 13: 5.7% of genes","Split 14: 7.8% of genes","Split 15: 6.0% of genes","Split 16: 4.1% of genes","Split 17: 3.6% of genes","Split 18: 4.5% of genes","Split 19: 4.8% of genes","Split 20: 4.8% of genes","Split 1: 8.3% of genes","Split 2: 6.0% of genes","Split 3: 9.8% of genes","Split 4: 9.4% of genes","Split 5: 10.4% of genes","Split 6: 9.7% of genes","Split 7: 9.0% of genes","Split 8: 11.8% of genes","Split 9: 10.8% of genes","Split 10: 6.6% of genes","Split 11: 11.1% of genes","Split 12: 11.6% of genes","Split 13: 10.2% of genes","Split 14: 15.7% of genes","Split 15: 9.1% of genes","Split 16: 5.3% of genes","Split 17: 6.2% of genes","Split 18: 10.2% of genes","Split 19: 7.0% of genes","Split 20: 10.6% of genes","Split 1: 9.9% of genes","Split 2: 11.3% of genes","Split 3: 18.1% of genes","Split 4: 16.9% of genes","Split 5: 17.6% of genes","Split 6: 16.5% of genes","Split 7: 13.3% of genes","Split 8: 18.6% of genes","Split 9: 21.6% of genes","Split 10: 15.4% of genes","Split 11: 13.6% of genes","Split 12: 19.7% of genes","Split 13: 16.8% of genes","Split 14: 16.8% of genes","Split 15: 18.6% of genes","Split 16: 9.1% of genes","Split 17: 9.9% of genes","Split 18: 14.6% of genes","Split 19: 16.5% of genes","Split 20: 13.6% of genes","Split 1: 10.9% of genes","Split 2: 36.0% of genes","Split 3: 32.8% of genes","Split 4: 28.6% of genes","Split 5: 30.4% of genes","Split 6: 32.4% of genes","Split 7: 15.3% of genes","Split 8: 26.9% of genes","Split 9: 41.2% of genes","Split 10: 25.5% of genes","Split 11: 28.0% of genes","Split 12: 26.9% of genes","Split 13: 32.6% of genes","Split 14: 26.2% of genes","Split 15: 27.6% of genes","Split 16: 12.2% of genes","Split 17: 18.9% of genes","Split 18: 26.6% of genes","Split 19: 33.8% of genes","Split 20: 32.6% of genes"],"hoverinfo":"text","inherit":true},"19b75dfe16419.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1,2,3,4,5],"y":[4.9550000000000001,7.04,9.4399999999999995,15.42,27.27],"type":"scatter","mode":"lines+markers","name":"Each nucleus counted once","legendgroup":"cell","line":{"color":"#D55E00","width":3},"marker":{"color":"#D55E00","size":10},"text":["Each nucleus counted once: average 5.0% of genes","Each nucleus counted once: average 7.0% of genes","Each nucleus counted once: average 9.4% of genes","Each nucleus counted once: average 15.4% of genes","Each nucleus counted once: average 27.3% of genes"],"hoverinfo":"text","inherit":true},"19b75dfe16419.2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[0.92437174238264563,1.0485697686299682,1.0175983203575014,0.92033246088773013,1.1065214413218201,1.1064339900761841,0.91099815441295506,1.0800277157500386,0.99232444372028117,1.0119960980117322,1.0126417760737241,0.93733474226668478,1.0625231951475143,0.92339682416990398,0.97726772349327806,1.0848516287095844,1.1143356374651194,0.93419811066240066,0.98675421498715876,0.89799506193026901,2.0388557020388545,1.9730118902213871,2.0808534024469556,1.9161203457787632,1.9633453397452831,1.9973055755347013,1.915819247085601,1.9656950216181577,2.1110345715843142,1.9117692807875573,1.8824994860962034,1.9195141380839049,2.0744461146742106,2.0885266488417984,2.0034276231192054,2.0305271087773145,2.0826629607379434,1.948368937820196,2.0401341554522516,1.9161127404868603,3.1156146869435908,2.9512825764343145,2.9076201780885458,2.9191682092286646,3.1065700339525937,3.0707673176564274,3.1139250954240563,2.963781218547374,3.0004727714136243,3.0744953430444002,2.8817061691358687,2.8835265386290847,3.044016821477562,3.1031328532285989,2.9460962876491248,3.0748463269136845,3.0686109390668572,3.117336517330259,3.0273486983031033,3.0504445752315221,4.0648066855780778,4.0928761977143582,4.0300292151235046,3.9424720084853471,4.0861775482818485,3.9849971204809846,3.9731547418236732,3.9907602652534844,3.9324820464104415,3.8958245225064458,3.9461682463996111,3.9544914633966983,3.8901221262477339,3.9243216311745344,3.9240095747634767,4.0613109799474474,3.9491343357227744,4.0882827189750968,3.9766342566348611,4.0174444008432326,4.964154217988253,5.0412797427922484,4.8860120855644347,4.9762642490863804,4.9279943671822544,5.0855660002119842,5.113163702841848,4.9576933848299083,5.0559659440070392,4.9616163776442406,5.1144212443009023,4.9752839388512076,4.9711997310258447,5.0144930312596259,4.9913139629922805,4.927226438391954,4.9824664166569708,4.9023260449990627,4.90767419045791,4.9856075970083475],"y":[5.2000000000000002,2.7999999999999998,3.8999999999999999,3.2000000000000002,3.3999999999999999,4.0999999999999996,3.2000000000000002,3.6000000000000001,6.2000000000000002,3.1000000000000001,3.6000000000000001,2.5,5.7000000000000002,3.6000000000000001,5,4.2999999999999998,3.6000000000000001,10.800000000000001,7.4000000000000004,4.2999999999999998,5.2000000000000002,2,4.9000000000000004,4.7999999999999998,7.5999999999999996,7.0999999999999996,2.2000000000000002,8.3000000000000007,11.199999999999999,5.5999999999999996,4.0999999999999996,4.5,4.2999999999999998,5.2999999999999998,4.2000000000000002,3.3999999999999999,2.8999999999999999,3.1000000000000001,3.2000000000000002,2.7999999999999998,3.5,2.7000000000000002,4.5,4.2000000000000002,4.2999999999999998,3.3999999999999999,3.2000000000000002,5.7000000000000002,5.5999999999999996,3.2000000000000002,6.4000000000000004,5.5,3.7999999999999998,8.3000000000000007,4.9000000000000004,2.7000000000000002,2.7999999999999998,3.6000000000000001,3.7999999999999998,4.2999999999999998,2,2.7000000000000002,5.5,5.2000000000000002,4.5,3.3999999999999999,3.3999999999999999,5.7000000000000002,8.6999999999999993,7.5999999999999996,4.0999999999999996,4.7999999999999998,4.0999999999999996,5.9000000000000004,4.0999999999999996,2.5,3.3999999999999999,3.6000000000000001,5.5999999999999996,3.5,1.8,3.5,4.5,3.8999999999999999,3.7999999999999998,4.5,3.1000000000000001,6.9000000000000004,8.3000000000000007,5.2999999999999998,5.2000000000000002,6,3.6000000000000001,6.2000000000000002,3.8999999999999999,2.3999999999999999,2.7000000000000002,5.2000000000000002,4.5999999999999996,2.8999999999999999],"type":"scatter","mode":"markers","legendgroup":"donor","showlegend":false,"marker":{"color":"#0072B2","size":6,"opacity":0.34999999999999998},"text":["Split 1: 5.2% of genes","Split 2: 2.8% of genes","Split 3: 3.9% of genes","Split 4: 3.2% of genes","Split 5: 3.4% of genes","Split 6: 4.1% of genes","Split 7: 3.2% of genes","Split 8: 3.6% of genes","Split 9: 6.2% of genes","Split 10: 3.1% of genes","Split 11: 3.6% of genes","Split 12: 2.5% of genes","Split 13: 5.7% of genes","Split 14: 3.6% of genes","Split 15: 5.0% of genes","Split 16: 4.3% of genes","Split 17: 3.6% of genes","Split 18: 10.8% of genes","Split 19: 7.4% of genes","Split 20: 4.3% of genes","Split 1: 5.2% of genes","Split 2: 2.0% of genes","Split 3: 4.9% of genes","Split 4: 4.8% of genes","Split 5: 7.6% of genes","Split 6: 7.1% of genes","Split 7: 2.2% of genes","Split 8: 8.3% of genes","Split 9: 11.2% of genes","Split 10: 5.6% of genes","Split 11: 4.1% of genes","Split 12: 4.5% of genes","Split 13: 4.3% of genes","Split 14: 5.3% of genes","Split 15: 4.2% of genes","Split 16: 3.4% of genes","Split 17: 2.9% of genes","Split 18: 3.1% of genes","Split 19: 3.2% of genes","Split 20: 2.8% of genes","Split 1: 3.5% of genes","Split 2: 2.7% of genes","Split 3: 4.5% of genes","Split 4: 4.2% of genes","Split 5: 4.3% of genes","Split 6: 3.4% of genes","Split 7: 3.2% of genes","Split 8: 5.7% of genes","Split 9: 5.6% of genes","Split 10: 3.2% of genes","Split 11: 6.4% of genes","Split 12: 5.5% of genes","Split 13: 3.8% of genes","Split 14: 8.3% of genes","Split 15: 4.9% of genes","Split 16: 2.7% of genes","Split 17: 2.8% of genes","Split 18: 3.6% of genes","Split 19: 3.8% of genes","Split 20: 4.3% of genes","Split 1: 2.0% of genes","Split 2: 2.7% of genes","Split 3: 5.5% of genes","Split 4: 5.2% of genes","Split 5: 4.5% of genes","Split 6: 3.4% of genes","Split 7: 3.4% of genes","Split 8: 5.7% of genes","Split 9: 8.7% of genes","Split 10: 7.6% of genes","Split 11: 4.1% of genes","Split 12: 4.8% of genes","Split 13: 4.1% of genes","Split 14: 5.9% of genes","Split 15: 4.1% of genes","Split 16: 2.5% of genes","Split 17: 3.4% of genes","Split 18: 3.6% of genes","Split 19: 5.6% of genes","Split 20: 3.5% of genes","Split 1: 1.8% of genes","Split 2: 3.5% of genes","Split 3: 4.5% of genes","Split 4: 3.9% of genes","Split 5: 3.8% of genes","Split 6: 4.5% of genes","Split 7: 3.1% of genes","Split 8: 6.9% of genes","Split 9: 8.3% of genes","Split 10: 5.3% of genes","Split 11: 5.2% of genes","Split 12: 6.0% of genes","Split 13: 3.6% of genes","Split 14: 6.2% of genes","Split 15: 3.9% of genes","Split 16: 2.4% of genes","Split 17: 2.7% of genes","Split 18: 5.2% of genes","Split 19: 4.6% of genes","Split 20: 2.9% of genes"],"hoverinfo":"text","inherit":true},"19b75dfe16419.3":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1,2,3,4,5],"y":[4.4749999999999996,4.835,4.3200000000000003,4.5149999999999997,4.415],"type":"scatter","mode":"lines+markers","name":"One average per donor","legendgroup":"donor","line":{"color":"#0072B2","width":3},"marker":{"color":"#0072B2","size":10},"text":["One average per donor: average 4.5% of genes","One average per donor: average 4.8% of genes","One average per donor: average 4.3% of genes","One average per donor: average 4.5% of genes","One average per donor: average 4.4% of genes"],"hoverinfo":"text","inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"xaxis":{"domain":[0,1],"automargin":true,"title":"Nuclei used from each donor","tickvals":[1,2,3,4,5],"ticktext":["at most 2","at most 5","at most 10","at most 20","all<br>(5 to 90)"],"zeroline":false},"yaxis":{"domain":[0,1],"automargin":true,"title":"% of genes with p < 0.05","rangemode":"tozero"},"shapes":[{"type":"line","x0":0.59999999999999998,"x1":5.4000000000000004,"y0":5,"y1":5,"line":{"color":"#555555","dash":"dash","width":1.5}}],"annotations":[{"x":5.4000000000000004,"y":5,"text":"5%: what chance alone gives","showarrow":false,"xanchor":"right","yanchor":"bottom","font":{"size":12,"color":"#555555"}}],"legend":{"orientation":"h","x":0,"y":1.1200000000000001},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["lasso2d","select2d"]},"data":[{"x":[0.92437174238264563,1.0485697686299682,1.0175983203575014,0.92033246088773013,1.1065214413218201,1.1064339900761841,0.91099815441295506,1.0800277157500386,0.99232444372028117,1.0119960980117322,1.0126417760737241,0.93733474226668478,1.0625231951475143,0.92339682416990398,0.97726772349327806,1.0848516287095844,1.1143356374651194,0.93419811066240066,0.98675421498715876,0.89799506193026901,2.0388557020388545,1.9730118902213871,2.0808534024469556,1.9161203457787632,1.9633453397452831,1.9973055755347013,1.915819247085601,1.9656950216181577,2.1110345715843142,1.9117692807875573,1.8824994860962034,1.9195141380839049,2.0744461146742106,2.0885266488417984,2.0034276231192054,2.0305271087773145,2.0826629607379434,1.948368937820196,2.0401341554522516,1.9161127404868603,3.1156146869435908,2.9512825764343145,2.9076201780885458,2.9191682092286646,3.1065700339525937,3.0707673176564274,3.1139250954240563,2.963781218547374,3.0004727714136243,3.0744953430444002,2.8817061691358687,2.8835265386290847,3.044016821477562,3.1031328532285989,2.9460962876491248,3.0748463269136845,3.0686109390668572,3.117336517330259,3.0273486983031033,3.0504445752315221,4.0648066855780778,4.0928761977143582,4.0300292151235046,3.9424720084853471,4.0861775482818485,3.9849971204809846,3.9731547418236732,3.9907602652534844,3.9324820464104415,3.8958245225064458,3.9461682463996111,3.9544914633966983,3.8901221262477339,3.9243216311745344,3.9240095747634767,4.0613109799474474,3.9491343357227744,4.0882827189750968,3.9766342566348611,4.0174444008432326,4.964154217988253,5.0412797427922484,4.8860120855644347,4.9762642490863804,4.9279943671822544,5.0855660002119842,5.113163702841848,4.9576933848299083,5.0559659440070392,4.9616163776442406,5.1144212443009023,4.9752839388512076,4.9711997310258447,5.0144930312596259,4.9913139629922805,4.927226438391954,4.9824664166569708,4.9023260449990627,4.90767419045791,4.9856075970083475],"y":[5.5,3.5,5.5,3.6000000000000001,3.2000000000000002,4.0999999999999996,3.2000000000000002,3.2000000000000002,6.7000000000000002,3.7999999999999998,4.2000000000000002,3.6000000000000001,6.2000000000000002,3.6000000000000001,5.7000000000000002,4.7999999999999998,4.2000000000000002,12.9,7.2999999999999998,4.2999999999999998,8.0999999999999996,4.0999999999999996,7.5999999999999996,7.0999999999999996,11.5,9.4000000000000004,4.2999999999999998,11.199999999999999,17.5,5.5999999999999996,5.2999999999999998,7.7999999999999998,5.7000000000000002,7.7999999999999998,6,4.0999999999999996,3.6000000000000001,4.5,4.7999999999999998,4.7999999999999998,8.3000000000000007,6,9.8000000000000007,9.4000000000000004,10.4,9.6999999999999993,9,11.800000000000001,10.800000000000001,6.5999999999999996,11.1,11.6,10.199999999999999,15.699999999999999,9.0999999999999996,5.2999999999999998,6.2000000000000002,10.199999999999999,7,10.6,9.9000000000000004,11.300000000000001,18.100000000000001,16.899999999999999,17.600000000000001,16.5,13.300000000000001,18.600000000000001,21.600000000000001,15.4,13.6,19.699999999999999,16.800000000000001,16.800000000000001,18.600000000000001,9.0999999999999996,9.9000000000000004,14.6,16.5,13.6,10.9,36,32.799999999999997,28.600000000000001,30.399999999999999,32.399999999999999,15.300000000000001,26.899999999999999,41.200000000000003,25.5,28,26.899999999999999,32.600000000000001,26.199999999999999,27.600000000000001,12.199999999999999,18.899999999999999,26.600000000000001,33.799999999999997,32.600000000000001],"type":"scatter","mode":"markers","legendgroup":"cell","showlegend":false,"marker":{"color":"#D55E00","size":6,"opacity":0.34999999999999998,"line":{"color":"rgba(31,119,180,1)"}},"text":["Split 1: 5.5% of genes","Split 2: 3.5% of genes","Split 3: 5.5% of genes","Split 4: 3.6% of genes","Split 5: 3.2% of genes","Split 6: 4.1% of genes","Split 7: 3.2% of genes","Split 8: 3.2% of genes","Split 9: 6.7% of genes","Split 10: 3.8% of genes","Split 11: 4.2% of genes","Split 12: 3.6% of genes","Split 13: 6.2% of genes","Split 14: 3.6% of genes","Split 15: 5.7% of genes","Split 16: 4.8% of genes","Split 17: 4.2% of genes","Split 18: 12.9% of genes","Split 19: 7.3% of genes","Split 20: 4.3% of genes","Split 1: 8.1% of genes","Split 2: 4.1% of genes","Split 3: 7.6% of genes","Split 4: 7.1% of genes","Split 5: 11.5% of genes","Split 6: 9.4% of genes","Split 7: 4.3% of genes","Split 8: 11.2% of genes","Split 9: 17.5% of genes","Split 10: 5.6% of genes","Split 11: 5.3% of genes","Split 12: 7.8% of genes","Split 13: 5.7% of genes","Split 14: 7.8% of genes","Split 15: 6.0% of genes","Split 16: 4.1% of genes","Split 17: 3.6% of genes","Split 18: 4.5% of genes","Split 19: 4.8% of genes","Split 20: 4.8% of genes","Split 1: 8.3% of genes","Split 2: 6.0% of genes","Split 3: 9.8% of genes","Split 4: 9.4% of genes","Split 5: 10.4% of genes","Split 6: 9.7% of genes","Split 7: 9.0% of genes","Split 8: 11.8% of genes","Split 9: 10.8% of genes","Split 10: 6.6% of genes","Split 11: 11.1% of genes","Split 12: 11.6% of genes","Split 13: 10.2% of genes","Split 14: 15.7% of genes","Split 15: 9.1% of genes","Split 16: 5.3% of genes","Split 17: 6.2% of genes","Split 18: 10.2% of genes","Split 19: 7.0% of genes","Split 20: 10.6% of genes","Split 1: 9.9% of genes","Split 2: 11.3% of genes","Split 3: 18.1% of genes","Split 4: 16.9% of genes","Split 5: 17.6% of genes","Split 6: 16.5% of genes","Split 7: 13.3% of genes","Split 8: 18.6% of genes","Split 9: 21.6% of genes","Split 10: 15.4% of genes","Split 11: 13.6% of genes","Split 12: 19.7% of genes","Split 13: 16.8% of genes","Split 14: 16.8% of genes","Split 15: 18.6% of genes","Split 16: 9.1% of genes","Split 17: 9.9% of genes","Split 18: 14.6% of genes","Split 19: 16.5% of genes","Split 20: 13.6% of genes","Split 1: 10.9% of genes","Split 2: 36.0% of genes","Split 3: 32.8% of genes","Split 4: 28.6% of genes","Split 5: 30.4% of genes","Split 6: 32.4% of genes","Split 7: 15.3% of genes","Split 8: 26.9% of genes","Split 9: 41.2% of genes","Split 10: 25.5% of genes","Split 11: 28.0% of genes","Split 12: 26.9% of genes","Split 13: 32.6% of genes","Split 14: 26.2% of genes","Split 15: 27.6% of genes","Split 16: 12.2% of genes","Split 17: 18.9% of genes","Split 18: 26.6% of genes","Split 19: 33.8% of genes","Split 20: 32.6% of genes"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[1,2,3,4,5],"y":[4.9550000000000001,7.04,9.4399999999999995,15.42,27.27],"type":"scatter","mode":"lines+markers","name":"Each nucleus counted once","legendgroup":"cell","line":{"color":"#D55E00","width":3},"marker":{"color":"#D55E00","size":10,"line":{"color":"rgba(255,127,14,1)"}},"text":["Each nucleus counted once: average 5.0% of genes","Each nucleus counted once: average 7.0% of genes","Each nucleus counted once: average 9.4% of genes","Each nucleus counted once: average 15.4% of genes","Each nucleus counted once: average 27.3% of genes"],"hoverinfo":["text","text","text","text","text"],"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[0.92437174238264563,1.0485697686299682,1.0175983203575014,0.92033246088773013,1.1065214413218201,1.1064339900761841,0.91099815441295506,1.0800277157500386,0.99232444372028117,1.0119960980117322,1.0126417760737241,0.93733474226668478,1.0625231951475143,0.92339682416990398,0.97726772349327806,1.0848516287095844,1.1143356374651194,0.93419811066240066,0.98675421498715876,0.89799506193026901,2.0388557020388545,1.9730118902213871,2.0808534024469556,1.9161203457787632,1.9633453397452831,1.9973055755347013,1.915819247085601,1.9656950216181577,2.1110345715843142,1.9117692807875573,1.8824994860962034,1.9195141380839049,2.0744461146742106,2.0885266488417984,2.0034276231192054,2.0305271087773145,2.0826629607379434,1.948368937820196,2.0401341554522516,1.9161127404868603,3.1156146869435908,2.9512825764343145,2.9076201780885458,2.9191682092286646,3.1065700339525937,3.0707673176564274,3.1139250954240563,2.963781218547374,3.0004727714136243,3.0744953430444002,2.8817061691358687,2.8835265386290847,3.044016821477562,3.1031328532285989,2.9460962876491248,3.0748463269136845,3.0686109390668572,3.117336517330259,3.0273486983031033,3.0504445752315221,4.0648066855780778,4.0928761977143582,4.0300292151235046,3.9424720084853471,4.0861775482818485,3.9849971204809846,3.9731547418236732,3.9907602652534844,3.9324820464104415,3.8958245225064458,3.9461682463996111,3.9544914633966983,3.8901221262477339,3.9243216311745344,3.9240095747634767,4.0613109799474474,3.9491343357227744,4.0882827189750968,3.9766342566348611,4.0174444008432326,4.964154217988253,5.0412797427922484,4.8860120855644347,4.9762642490863804,4.9279943671822544,5.0855660002119842,5.113163702841848,4.9576933848299083,5.0559659440070392,4.9616163776442406,5.1144212443009023,4.9752839388512076,4.9711997310258447,5.0144930312596259,4.9913139629922805,4.927226438391954,4.9824664166569708,4.9023260449990627,4.90767419045791,4.9856075970083475],"y":[5.2000000000000002,2.7999999999999998,3.8999999999999999,3.2000000000000002,3.3999999999999999,4.0999999999999996,3.2000000000000002,3.6000000000000001,6.2000000000000002,3.1000000000000001,3.6000000000000001,2.5,5.7000000000000002,3.6000000000000001,5,4.2999999999999998,3.6000000000000001,10.800000000000001,7.4000000000000004,4.2999999999999998,5.2000000000000002,2,4.9000000000000004,4.7999999999999998,7.5999999999999996,7.0999999999999996,2.2000000000000002,8.3000000000000007,11.199999999999999,5.5999999999999996,4.0999999999999996,4.5,4.2999999999999998,5.2999999999999998,4.2000000000000002,3.3999999999999999,2.8999999999999999,3.1000000000000001,3.2000000000000002,2.7999999999999998,3.5,2.7000000000000002,4.5,4.2000000000000002,4.2999999999999998,3.3999999999999999,3.2000000000000002,5.7000000000000002,5.5999999999999996,3.2000000000000002,6.4000000000000004,5.5,3.7999999999999998,8.3000000000000007,4.9000000000000004,2.7000000000000002,2.7999999999999998,3.6000000000000001,3.7999999999999998,4.2999999999999998,2,2.7000000000000002,5.5,5.2000000000000002,4.5,3.3999999999999999,3.3999999999999999,5.7000000000000002,8.6999999999999993,7.5999999999999996,4.0999999999999996,4.7999999999999998,4.0999999999999996,5.9000000000000004,4.0999999999999996,2.5,3.3999999999999999,3.6000000000000001,5.5999999999999996,3.5,1.8,3.5,4.5,3.8999999999999999,3.7999999999999998,4.5,3.1000000000000001,6.9000000000000004,8.3000000000000007,5.2999999999999998,5.2000000000000002,6,3.6000000000000001,6.2000000000000002,3.8999999999999999,2.3999999999999999,2.7000000000000002,5.2000000000000002,4.5999999999999996,2.8999999999999999],"type":"scatter","mode":"markers","legendgroup":"donor","showlegend":false,"marker":{"color":"#0072B2","size":6,"opacity":0.34999999999999998,"line":{"color":"rgba(44,160,44,1)"}},"text":["Split 1: 5.2% of genes","Split 2: 2.8% of genes","Split 3: 3.9% of genes","Split 4: 3.2% of genes","Split 5: 3.4% of genes","Split 6: 4.1% of genes","Split 7: 3.2% of genes","Split 8: 3.6% of genes","Split 9: 6.2% of genes","Split 10: 3.1% of genes","Split 11: 3.6% of genes","Split 12: 2.5% of genes","Split 13: 5.7% of genes","Split 14: 3.6% of genes","Split 15: 5.0% of genes","Split 16: 4.3% of genes","Split 17: 3.6% of genes","Split 18: 10.8% of genes","Split 19: 7.4% of genes","Split 20: 4.3% of genes","Split 1: 5.2% of genes","Split 2: 2.0% of genes","Split 3: 4.9% of genes","Split 4: 4.8% of genes","Split 5: 7.6% of genes","Split 6: 7.1% of genes","Split 7: 2.2% of genes","Split 8: 8.3% of genes","Split 9: 11.2% of genes","Split 10: 5.6% of genes","Split 11: 4.1% of genes","Split 12: 4.5% of genes","Split 13: 4.3% of genes","Split 14: 5.3% of genes","Split 15: 4.2% of genes","Split 16: 3.4% of genes","Split 17: 2.9% of genes","Split 18: 3.1% of genes","Split 19: 3.2% of genes","Split 20: 2.8% of genes","Split 1: 3.5% of genes","Split 2: 2.7% of genes","Split 3: 4.5% of genes","Split 4: 4.2% of genes","Split 5: 4.3% of genes","Split 6: 3.4% of genes","Split 7: 3.2% of genes","Split 8: 5.7% of genes","Split 9: 5.6% of genes","Split 10: 3.2% of genes","Split 11: 6.4% of genes","Split 12: 5.5% of genes","Split 13: 3.8% of genes","Split 14: 8.3% of genes","Split 15: 4.9% of genes","Split 16: 2.7% of genes","Split 17: 2.8% of genes","Split 18: 3.6% of genes","Split 19: 3.8% of genes","Split 20: 4.3% of genes","Split 1: 2.0% of genes","Split 2: 2.7% of genes","Split 3: 5.5% of genes","Split 4: 5.2% of genes","Split 5: 4.5% of genes","Split 6: 3.4% of genes","Split 7: 3.4% of genes","Split 8: 5.7% of genes","Split 9: 8.7% of genes","Split 10: 7.6% of genes","Split 11: 4.1% of genes","Split 12: 4.8% of genes","Split 13: 4.1% of genes","Split 14: 5.9% of genes","Split 15: 4.1% of genes","Split 16: 2.5% of genes","Split 17: 3.4% of genes","Split 18: 3.6% of genes","Split 19: 5.6% of genes","Split 20: 3.5% of genes","Split 1: 1.8% of genes","Split 2: 3.5% of genes","Split 3: 4.5% of genes","Split 4: 3.9% of genes","Split 5: 3.8% of genes","Split 6: 4.5% of genes","Split 7: 3.1% of genes","Split 8: 6.9% of genes","Split 9: 8.3% of genes","Split 10: 5.3% of genes","Split 11: 5.2% of genes","Split 12: 6.0% of genes","Split 13: 3.6% of genes","Split 14: 6.2% of genes","Split 15: 3.9% of genes","Split 16: 2.4% of genes","Split 17: 2.7% of genes","Split 18: 5.2% of genes","Split 19: 4.6% of genes","Split 20: 2.9% of genes"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"line":{"color":"rgba(44,160,44,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[1,2,3,4,5],"y":[4.4749999999999996,4.835,4.3200000000000003,4.5149999999999997,4.415],"type":"scatter","mode":"lines+markers","name":"One average per donor","legendgroup":"donor","line":{"color":"#0072B2","width":3},"marker":{"color":"#0072B2","size":10,"line":{"color":"rgba(214,39,40,1)"}},"text":["One average per donor: average 4.5% of genes","One average per donor: average 4.8% of genes","One average per donor: average 4.3% of genes","One average per donor: average 4.5% of genes","One average per donor: average 4.4% of genes"],"hoverinfo":["text","text","text","text","text"],"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p><strong>Which way of counting gives about 5%, as it should? What happens to the other one as you keep more nuclei from each donor?</strong></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reveal: cells from one person are not independent
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Counting each nucleus once, an average of <strong>27% of genes</strong> look “significant” between groups that mean nothing (from 11% to 41% across the 20 splits). With one average per donor it’s <strong>4.4%</strong>, right where chance puts it.</p>
+<p>Why? Nuclei from the same person share that person’s genes, age and health, how their brain was handled, and the sequencing run. Their expression is <strong>more alike</strong> than nuclei from different people. When you count about 25 nuclei from one donor as 25 observations, the test thinks it has 25 independent pieces of evidence. Really it has about one. Statisticians call this <strong>pseudoreplication</strong>: treating repeated measurements of the same thing as if they were new samples.</p>
+<p>The line shows that it gets <strong>worse with more nuclei per donor</strong>. With at most 2 per donor, the per-nucleus count is close to right (5.0%). With all of them, it’s far off. More cells don’t fix the problem. They make the p-values smaller and the test more confidently wrong.</p>
+<p>So in Step 2, the chi-squared test counted 41,187 observations. The true number of independent samples was <strong>80</strong>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="step-4-ask-again-one-number-per-donor" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-ask-again-one-number-per-donor">Step 4: Ask again, one number per donor</h2>
+<p>Now redo Step 2 the honest way: one share per donor, as in the Step 1 plot.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 47%">
+<col style="width: 14%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Observations</th>
+<th style="text-align: left;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AD vs.&nbsp;no AD</td>
+<td style="text-align: left;">Welch t-test on arcsine square-root shares</td>
+<td style="text-align: left;">80 donors</td>
+<td style="text-align: left;">5e-9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AD vs.&nbsp;no AD</td>
+<td style="text-align: left;">Wilcoxon rank-sum test</td>
+<td style="text-align: left;">80 donors</td>
+<td style="text-align: left;">3e-6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">All four pathology levels</td>
+<td style="text-align: left;">Kruskal-Wallis test</td>
+<td style="text-align: left;">80 donors</td>
+<td style="text-align: left;">9e-6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Is the finding still there?</strong> And if it is, <strong>how big is it?</strong> A p-value can’t tell you that. Here is the difference in GPNMB-high share between AD and no AD, with its <strong>95% confidence interval</strong> (the range of differences that fit the data).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-9b6b2f202c941e659048" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-9b6b2f202c941e659048">{"x":{"visdat":{"19b75d3b466dad":["function () ","plotlyVisDat"]},"cur_data":"19b75d3b466dad","attrs":{"19b75d3b466dad":{"x":{},"y":{},"mode":"markers","text":{},"hoverinfo":"text","marker":{"color":["#D55E00","#0072B2"],"size":13},"error_x":{"type":"data","symmetric":false,"array":[0.28833953173413374,1.0595068923003175],"arrayminus":[0.28833953173413374,1.0595068923003179],"color":"#333333","thickness":2,"width":8},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter"}},"layout":{"margin":{"b":40,"l":220,"t":25,"r":10},"shapes":[{"type":"line","x0":0,"x1":0,"yref":"paper","y0":0,"y1":1,"line":{"color":"#999999","dash":"dash"}}],"xaxis":{"domain":[0,1],"automargin":true,"title":"Difference in GPNMB-high share, AD minus no AD (percentage points)","rangemode":"tozero","zeroline":false},"yaxis":{"domain":[0,1],"automargin":true,"title":"","type":"category","categoryorder":"array","categoryarray":["One share per donor (80)","Each nucleus counted once (41,187)"]},"showlegend":false,"hovermode":"closest"},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["lasso2d","select2d"]},"data":[{"x":[3.5572967017941144,3.3828212332173515],"y":["Each nucleus counted once (41,187)","One share per donor (80)"],"mode":"markers","text":["<b>Each nucleus counted once (41,187)<\/b><br>AD is 3.6 points higher<br>95% CI 3.3 to 3.8","<b>One share per donor (80)<\/b><br>AD is 3.4 points higher<br>95% CI 2.3 to 4.4"],"hoverinfo":["text","text"],"marker":{"color":["#D55E00","#0072B2"],"size":13,"line":{"color":"rgba(31,119,180,1)"}},"error_x":{"color":"#333333","type":"data","symmetric":false,"array":[0.28833953173413374,1.0595068923003175],"arrayminus":[0.28833953173413374,1.0595068923003179],"thickness":2,"width":8},"type":"scatter","error_y":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p><strong>Both bars agree on the size of the effect. Which one is honest about how sure we are?</strong></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reveal: still there, now with honest uncertainty
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Yes, the finding holds with one number per donor: p = 5e-9 (t-test) and 3e-6 (Wilcoxon). That’s strong evidence, but the p-value is about <strong>61 zeros less extreme</strong> than the p = 5e-70 from Step 2. The data didn’t change; the count of independent observations did.</p>
+<p>The <strong>size</strong> of the effect barely moves. On average, AD donors have about 3.4 percentage points more GPNMB-high microglia (0.9% → 4.3% of their microglia). The difference is in the <strong>confidence interval</strong>. Counting nuclei gives 3.3 to 3.8 points, far too narrow. Counting donors gives 2.3 to 4.4. Always report an estimate with its interval. The p-value alone hides how big the effect is, and how sure you can be about it.</p>
+<p><strong>Which pathology levels differ?</strong> The Kruskal-Wallis test only says that <em>at least one</em> level differs. Pairwise Wilcoxon tests with a <strong>Holm</strong> adjustment (because we’re making six comparisons) say which: High differs from Not AD (adjusted p = 0.00041) and from Low (0.00033). The other pairs aren’t clearly different with this many donors (adjusted p from 0.1 to 0.59).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="step-5-who-else-is-different" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-who-else-is-different">Step 5: Who else is different?</h2>
+<p>The AD donors don’t differ only in pathology. Many have <strong>dementia</strong>, many carry <strong>APOE4</strong> (the biggest genetic risk factor for AD), and they may differ in age or sex. Any of these could be behind the GPNMB-high shift.</p>
+<p><strong>First, a categorical question: are APOE4 carriers more common in the AD group?</strong> Both variables are yes/no, so we use a table of donors.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">AD</th>
+<th style="text-align: right;">No AD</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">APOE4 carrier</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Not a carrier</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">57</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reveal: chi-squared or Fisher?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Every one</strong> of the 23 APOE4 carriers has AD pathology. The chi-squared test needs every <strong>expected</strong> count (what you’d see if the two were unrelated) to be at least 5. The smallest here is 6.0, just above the line, so both tests are fine: chi-squared p = 0.0019 and Fisher’s exact test p = 0.00042. With a few fewer donors, only Fisher’s would be safe. Sex, by contrast, is spread evenly across the groups (Fisher p = 0.8).</p>
+</div>
+</div>
+</div>
+<p><strong>Now dementia.</strong> Do donors with dementia have more GPNMB-high microglia? Here is the estimated effect of dementia from two linear regressions on the transformed share: dementia <strong>alone</strong>, and dementia <strong>adjusted</strong> for pathology, age, sex and APOE4.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-e6565275f1592f6a3fdd" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-e6565275f1592f6a3fdd">{"x":{"visdat":{"19b75d525b8e0":["function () ","plotlyVisDat"]},"cur_data":"19b75d525b8e0","attrs":{"19b75d525b8e0":{"x":{},"y":{},"mode":"markers","text":{},"hoverinfo":"text","marker":{"color":["#999999","#0072B2"],"size":13},"error_x":{"type":"data","symmetric":false,"array":[0.038676703645152813,0.040620593580616399],"arrayminus":[0.038676703645152806,0.040620593580616392],"color":"#333333","thickness":2,"width":8},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter"}},"layout":{"margin":{"b":40,"l":220,"t":25,"r":10},"shapes":[{"type":"line","x0":0,"x1":0,"yref":"paper","y0":0,"y1":1,"line":{"color":"#999999","dash":"dash"}}],"xaxis":{"domain":[0,1],"automargin":true,"title":"Effect of dementia on the transformed GPNMB-high share","rangemode":"tozero","zeroline":false},"yaxis":{"domain":[0,1],"automargin":true,"title":"","type":"category","categoryorder":"array","categoryarray":["Dementia, adjusted for<br>pathology, age, sex, APOE4","Dementia alone"]},"showlegend":false,"hovermode":"closest"},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["lasso2d","select2d"]},"data":[{"x":[0.081450740013763054,0.042186352897173873],"y":["Dementia alone","Dementia, adjusted for<br>pathology, age, sex, APOE4"],"mode":"markers","text":["<b>Dementia alone<\/b><br>estimate 0.081<br>95% CI 0.043 to 0.120<br>p = 7e-5","<b>Dementia, adjusted for pathology, age, sex, APOE4<\/b><br>estimate 0.042<br>95% CI 0.002 to 0.083<br>p = 0.042"],"hoverinfo":["text","text"],"marker":{"color":["#999999","#0072B2"],"size":13,"line":{"color":"rgba(31,119,180,1)"}},"error_x":{"color":"#333333","type":"data","symmetric":false,"array":[0.038676703645152813,0.040620593580616399],"arrayminus":[0.038676703645152806,0.040620593580616392],"thickness":2,"width":8},"type":"scatter","error_y":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p><strong>What happens to the dementia effect once pathology is in the model? Why might that be?</strong></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reveal: pathology explains about half of it
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Alone, dementia has a clear effect (estimate 0.081, p = 7e-5). Adjusted, it <strong>shrinks by about half</strong> (0.042, p = 0.042, with a confidence interval that nearly touches zero). Pathology stays strong in the adjusted model (High vs.&nbsp;Not AD p = 0.00084). Age, sex and APOE4 have no clear effect.</p>
+<p>Why? Dementia and pathology travel together: 28 of the 39 High-pathology donors had dementia, and none of the 9 Not AD donors did. Much of the dementia effect was really the pathology effect. A variable that is linked to both the group you compare <strong>and</strong> the outcome is called a <strong>confounder</strong>. Adjusting for it in <code>lm()</code> asks: <em>among donors with the same pathology, age, sex and APOE4, does dementia still matter?</em></p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  P["AD pathology&lt;br&gt;(plaques and tangles)"] --&gt; D["Dementia"]
+  P --&gt; M["More GPNMB-high&lt;br&gt;microglia"]
+  D -. "small link left&lt;br&gt;after adjusting" .-&gt; M
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>A model can’t draw these arrows for you. They come from what you know about the biology. Adjusting also can’t tell which way an arrow points: do the microglia respond to the plaques, or help make them? Answering that needs a different kind of study (see Discuss).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="step-6-a-p-value-for-every-gene" class="level2">
+<h2 class="anchored" data-anchor-id="step-6-a-p-value-for-every-gene">Step 6: A p-value for every gene</h2>
+<p>In Step 3 we ran 714 tests at once. Even with nothing going on, about 5% of them, around 36 genes, will pass p &lt; 0.05 by luck. A <strong>multiple-testing correction</strong> handles this. The <strong>Benjamini-Hochberg (BH)</strong> method raises the bar so that, among the genes you call significant, only about 5% are expected to be false.</p>
+<p>Here are the p-values for one of the made-up splits. When nothing is going on, p-values are spread <strong>evenly</strong> from 0 to 1, so the bars should be flat.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-e9dffe663b32dc218980" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-e9dffe663b32dc218980">{"x":{"visdat":{"19b75d3728fe1f":["function () ","plotlyVisDat"]},"cur_data":"19b75d3728fe1f","attrs":{"19b75d3728fe1f":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[0.025000000000000001,0.075000000000000011,0.12500000000000003,0.17500000000000002,0.22500000000000001,0.27500000000000002,0.32500000000000001,0.375,0.42499999999999999,0.47499999999999998,0.52500000000000002,0.57500000000000007,0.625,0.67500000000000004,0.72499999999999998,0.77500000000000002,0.82500000000000007,0.875,0.92500000000000004,0.97499999999999998],"y":[204,62,34,29,30,34,28,31,19,29,23,23,24,14,16,18,21,23,29,23],"type":"bar","width":0.044999999999999998,"name":"cell","visible":true,"marker":{"color":"#D55E00"},"text":["p from 0.00 to 0.05: 204 genes","p from 0.05 to 0.10: 62 genes","p from 0.10 to 0.15: 34 genes","p from 0.15 to 0.20: 29 genes","p from 0.20 to 0.25: 30 genes","p from 0.25 to 0.30: 34 genes","p from 0.30 to 0.35: 28 genes","p from 0.35 to 0.40: 31 genes","p from 0.40 to 0.45: 19 genes","p from 0.45 to 0.50: 29 genes","p from 0.50 to 0.55: 23 genes","p from 0.55 to 0.60: 23 genes","p from 0.60 to 0.65: 24 genes","p from 0.65 to 0.70: 14 genes","p from 0.70 to 0.75: 16 genes","p from 0.75 to 0.80: 18 genes","p from 0.80 to 0.85: 21 genes","p from 0.85 to 0.90: 23 genes","p from 0.90 to 0.95: 29 genes","p from 0.95 to 1.00: 23 genes"],"hoverinfo":"text","textposition":"none","inherit":true},"19b75d3728fe1f.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[0.025000000000000001,0.075000000000000011,0.12500000000000003,0.17500000000000002,0.22500000000000001,0.27500000000000002,0.32500000000000001,0.375,0.42499999999999999,0.47499999999999998,0.52500000000000002,0.57500000000000007,0.625,0.67500000000000004,0.72499999999999998,0.77500000000000002,0.82500000000000007,0.875,0.92500000000000004,0.97499999999999998],"y":[28,32,32,27,32,45,34,33,33,46,31,30,29,37,41,28,35,39,51,51],"type":"bar","width":0.044999999999999998,"name":"donor","visible":false,"marker":{"color":"#0072B2"},"text":["p from 0.00 to 0.05: 28 genes","p from 0.05 to 0.10: 32 genes","p from 0.10 to 0.15: 32 genes","p from 0.15 to 0.20: 27 genes","p from 0.20 to 0.25: 32 genes","p from 0.25 to 0.30: 45 genes","p from 0.30 to 0.35: 34 genes","p from 0.35 to 0.40: 33 genes","p from 0.40 to 0.45: 33 genes","p from 0.45 to 0.50: 46 genes","p from 0.50 to 0.55: 31 genes","p from 0.55 to 0.60: 30 genes","p from 0.60 to 0.65: 29 genes","p from 0.65 to 0.70: 37 genes","p from 0.70 to 0.75: 41 genes","p from 0.75 to 0.80: 28 genes","p from 0.80 to 0.85: 35 genes","p from 0.85 to 0.90: 39 genes","p from 0.90 to 0.95: 51 genes","p from 0.95 to 1.00: 51 genes"],"hoverinfo":"text","textposition":"none","inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":60,"r":10},"xaxis":{"domain":[0,1],"automargin":true,"title":"p-value","range":[0,1]},"yaxis":{"domain":[0,1],"automargin":true,"title":"Number of genes"},"showlegend":false,"shapes":[{"type":"line","x0":0,"x1":1,"y0":35.700000000000003,"y1":35.700000000000003,"line":{"color":"#555555","dash":"dash","width":1.5}}],"annotations":[{"x":1,"y":35.700000000000003,"text":"flat: nothing going on","showarrow":false,"xanchor":"right","yanchor":"bottom","font":{"size":12,"color":"#555555"}}],"updatemenus":[{"type":"buttons","direction":"right","x":0,"y":1.1499999999999999,"xanchor":"left","yanchor":"top","showactive":true,"buttons":[{"method":"restyle","label":"Each nucleus counted once","args":[{"visible":[true,false]}]},{"method":"restyle","label":"One average per donor","args":[{"visible":[false,true]}]}]}],"hovermode":"closest"},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["lasso2d","select2d"]},"data":[{"x":[0.025000000000000001,0.075000000000000011,0.12500000000000003,0.17500000000000002,0.22500000000000001,0.27500000000000002,0.32500000000000001,0.375,0.42499999999999999,0.47499999999999998,0.52500000000000002,0.57500000000000007,0.625,0.67500000000000004,0.72499999999999998,0.77500000000000002,0.82500000000000007,0.875,0.92500000000000004,0.97499999999999998],"y":[204,62,34,29,30,34,28,31,19,29,23,23,24,14,16,18,21,23,29,23],"type":"bar","width":[0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998],"name":"cell","visible":true,"marker":{"color":"#D55E00","line":{"color":"rgba(31,119,180,1)"}},"text":["p from 0.00 to 0.05: 204 genes","p from 0.05 to 0.10: 62 genes","p from 0.10 to 0.15: 34 genes","p from 0.15 to 0.20: 29 genes","p from 0.20 to 0.25: 30 genes","p from 0.25 to 0.30: 34 genes","p from 0.30 to 0.35: 28 genes","p from 0.35 to 0.40: 31 genes","p from 0.40 to 0.45: 19 genes","p from 0.45 to 0.50: 29 genes","p from 0.50 to 0.55: 23 genes","p from 0.55 to 0.60: 23 genes","p from 0.60 to 0.65: 24 genes","p from 0.65 to 0.70: 14 genes","p from 0.70 to 0.75: 16 genes","p from 0.75 to 0.80: 18 genes","p from 0.80 to 0.85: 21 genes","p from 0.85 to 0.90: 23 genes","p from 0.90 to 0.95: 29 genes","p from 0.95 to 1.00: 23 genes"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"textposition":["none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none"],"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[0.025000000000000001,0.075000000000000011,0.12500000000000003,0.17500000000000002,0.22500000000000001,0.27500000000000002,0.32500000000000001,0.375,0.42499999999999999,0.47499999999999998,0.52500000000000002,0.57500000000000007,0.625,0.67500000000000004,0.72499999999999998,0.77500000000000002,0.82500000000000007,0.875,0.92500000000000004,0.97499999999999998],"y":[28,32,32,27,32,45,34,33,33,46,31,30,29,37,41,28,35,39,51,51],"type":"bar","width":[0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998,0.044999999999999998],"name":"donor","visible":false,"marker":{"color":"#0072B2","line":{"color":"rgba(255,127,14,1)"}},"text":["p from 0.00 to 0.05: 28 genes","p from 0.05 to 0.10: 32 genes","p from 0.10 to 0.15: 32 genes","p from 0.15 to 0.20: 27 genes","p from 0.20 to 0.25: 32 genes","p from 0.25 to 0.30: 45 genes","p from 0.30 to 0.35: 34 genes","p from 0.35 to 0.40: 33 genes","p from 0.40 to 0.45: 33 genes","p from 0.45 to 0.50: 46 genes","p from 0.50 to 0.55: 31 genes","p from 0.55 to 0.60: 30 genes","p from 0.60 to 0.65: 29 genes","p from 0.65 to 0.70: 37 genes","p from 0.70 to 0.75: 41 genes","p from 0.75 to 0.80: 28 genes","p from 0.80 to 0.85: 35 genes","p from 0.85 to 0.90: 39 genes","p from 0.90 to 0.95: 51 genes","p from 0.95 to 1.00: 51 genes"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"textposition":["none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none","none"],"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p><strong>Switch between the two versions. Does the BH correction rescue the “each nucleus counted once” test?</strong></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reveal: correction fixes the number of tests, not the wrong n
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Counting each nucleus once, the p-values <strong>pile up near 0</strong>: 204 genes have p &lt; 0.05, and <strong>99 still pass BH</strong>. With one average per donor the bars are flat: 28 genes have p &lt; 0.05 and <strong>0</strong> pass BH. Over all 20 random splits, per-nucleus tests left an average of 102 genes after BH; per-donor tests left 0.05.</p>
+<p>BH assumes each p-value is honest. When every p-value is too small because the n is wrong, the correction can’t fix it.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="audit-the-claim" class="level2">
+<h2 class="anchored" data-anchor-id="audit-the-claim">Audit the claim</h2>
+<p>For each statement, decide whether <strong>the analysis above supports it</strong> or whether it <strong>needs more analysis</strong>, and say what.</p>
+<ol type="1">
+<li>“p = 5e-70 across 41,187 nuclei, so this is a rock-solid finding.”</li>
+<li>“The Wilcoxon test makes no assumption about the shape of the data, so it doesn’t matter that the cells come from the same donors.”</li>
+<li>“After adjusting for pathology, dementia is only just significant, so dementia has nothing to do with GPNMB-high microglia.”</li>
+<li>“We corrected for multiple testing, so the per-nucleus results are safe.”</li>
+<li>“GPNMB-high microglia rise with pathology, so they cause Alzheimer’s disease.”</li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reveal: one way to answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Not supported as stated.</strong> The finding holds, but the evidence is the 80 donors (p = 5e-9), not 41,187 nuclei. That p-value overstates the certainty by a huge margin (Steps 3–4).</li>
+<li><strong>Not supported.</strong> Wilcoxon drops the bell-curve assumption, but it still assumes <strong>independent</strong> observations. Step 3 used Wilcoxon and still got about 27% false hits.</li>
+<li><strong>Not supported.</strong> The adjusted estimate is smaller but still above zero. “Smaller after adjusting” isn’t “no effect”, and with 80 donors we can’t measure a small effect precisely.</li>
+<li><strong>Not supported.</strong> BH can’t fix p-values that are all too small (Step 6).</li>
+<li><strong>Not shown.</strong> This is an association in brains studied after death. The arrow could point the other way, with plaques drawing the microglia in, or both could come from something else.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="discuss" class="level2">
+<h2 class="anchored" data-anchor-id="discuss">Discuss</h2>
+<ul>
+<li>Our study (<a href="https://doi.org/10.1101/2023.10.25.23297558">Lee, …, Porras, …, Roussos, medRxiv</a>) tested microglia subtype proportions against AD in more than 1,400 donors. Before you believe a claim like that in any paper, what would you check? (Hint: what is n, and what was adjusted for?)</li>
+<li>Which came first, the plaques or the GPNMB-high microglia? What kind of study could tell? Think about time (following people or mouse models over years), experiments (changing the microglia and watching the plaques), and genetics (people born with variants that change microglia). Questions like this belong to <strong>causal inference</strong>. <strong>Fine mapping</strong>, which narrows a genetic association down to the variant that causes it, is another tool for them. It needs genotype data, so we’ll come back to it with the public datasets later in the course.</li>
+<li>Averaging nuclei per donor throws away information: a donor with 900 microglia counts the same as one with 136. When might that matter? (Later in the course you’ll meet models that keep every cell but still know which donor it came from.)</li>
+<li>In Step 3, made-up groups still gave real differences between <em>donors</em>. Next week is about <strong>data integration</strong>, which deals with differences between donors and batches. Is a donor difference a nuisance or biology?</li>
+</ul>
+</section>
+<section id="try-it-in-r" class="level2">
+<h2 class="anchored" data-anchor-id="try-it-in-r">Try it in R</h2>
+<p>The <a href="../../weeks/05-basic-stats/worksheet.html">coding worksheet</a> walks through every step with the tests from this week’s lecture: <code>t.test</code>, <code>wilcox.test</code>, <code>kruskal.test</code>, <code>pairwise.wilcox.test</code>, <code>chisq.test</code>, <code>fisher.test</code> and <code>lm</code>. No new packages.</p>
+<details>
+<summary>
+Where this data comes from
+</summary>
+The nuclei are SEA-AD microglia and perivascular macrophages from the dorsolateral prefrontal cortex (Gabitto et al.&nbsp;2024, <a href="https://doi.org/10.1038/s41593-024-01774-5"><i>Nat Neurosci</i></a>; CC-BY 4.0), the same donors as week 2 (young “Reference” donors excluded). Each donor’s shares use <strong>all</strong> of their 41,187 microglia nuclei, not the 350-per-type sample on the week 2 map. “GPNMB-high” is SEA-AD’s <code>Micro-PVM_3-SEAAD</code>, which has our GPNMB subtype’s markers. The made-up groups test (Steps 3 and 6) uses the week 2 sample of 1,973 nuclei and the 714 genes detected in more than 10% of them, with each nucleus’s normalized expression. The script is <code>data-raw/05-basic-stats.R</code> in the <a href="https://github.com/chrisporras/creigs-ta-workshops">GitHub repo</a>.
+</details>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/chrisporras\.github\.io\/creigs-ta-workshops\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

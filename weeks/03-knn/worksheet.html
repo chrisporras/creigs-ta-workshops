@@ -184,10 +184,10 @@ window.Quarto = {
     </ul>
   </li>
   <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-weeks-3–5-knn-clustering--integration" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Weeks 3–5: kNN, clustering &amp; integration</span>
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-weeks-3–4-knn--clustering" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Weeks 3–4: kNN &amp; clustering</span>
     </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-weeks-3–5-knn-clustering--integration">    
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-weeks-3–4-knn--clustering">    
         <li>
     <a class="dropdown-item" href="../../weeks/03-knn/index.html">
  <span class="dropdown-text">Week 3: kNN &amp; label transfer explorer</span></a>
@@ -203,6 +203,21 @@ window.Quarto = {
         <li>
     <a class="dropdown-item" href="../../weeks/04-louvain-leiden/worksheet.html">
  <span class="dropdown-text">Week 4: coding worksheet</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-weeks-5–8-statistics--integration" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Weeks 5–8: statistics &amp; integration</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-weeks-5–8-statistics--integration">    
+        <li>
+    <a class="dropdown-item" href="../../weeks/05-basic-stats/index.html">
+ <span class="dropdown-text">Week 5: basic statistics explorer</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../weeks/05-basic-stats/worksheet.html">
+ <span class="dropdown-text">Week 5: coding worksheet</span></a>
   </li>  
     </ul>
   </li>
@@ -411,7 +426,7 @@ Get started
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(nn_test<span class="sc">$</span>nn.dist)        <span class="co"># a typical neighbor distance</span></span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">1.7</span>, <span class="fl">6.7</span>, <span class="dv">27</span>), weighted_vote)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p><strong>Bonus B (preview of week 5).</strong> What fraction of each nucleus’s 15 neighbors come from the <strong>same donor</strong>? Compare it with what you’d expect if neighbors ignored donors.</p>
+<p><strong>Bonus B (preview of week 6).</strong> What fraction of each nucleus’s 15 neighbors come from the <strong>same donor</strong>? Compare it with what you’d expect if neighbors ignored donors.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>same_donor <span class="ot">&lt;-</span> <span class="fu">matrix</span>(meta<span class="sc">$</span>donor_id[nn<span class="sc">$</span>nn.index], <span class="at">ncol =</span> <span class="dv">15</span>) <span class="sc">==</span> meta<span class="sc">$</span>donor_id</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(same_donor)</span>
