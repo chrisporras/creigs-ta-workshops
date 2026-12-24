@@ -1,6 +1,6 @@
 # Week 5 plan: count donors, not cells
 
-Status: **built 2026-12-23, in TA review** (explore page, worksheet, solutions, deck). The comparison with the faculty lecture is in the local,
+Status: **built and published 2026-12-23** (explore page, worksheet, solutions, deck). The comparison with the faculty lecture is in the local,
 untracked `LECTURE_ALIGNMENT.md`.
 
 **Schedule note.** The TA swapped weeks 5 and 6 of the schedule: week 5 is now **basic statistical methods**
@@ -170,5 +170,4 @@ local deck folder with `PRESENTER_GUIDE.md`, `CHANGES.md`, `build_deck.py`, `img
 
 ## Still to do
 
-- [ ] TA review, then push, publish and check the live pages
 - [ ] Check the deck by eye in Google Slides and test the QR code on a phone
