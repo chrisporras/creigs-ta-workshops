@@ -1,7 +1,7 @@
 # CREiGS TA modules: revamp roadmap
 
-Status as of 2026-12-18: **Weeks 1–4 are built and published** (week 4 plan in `weeks/04-louvain-leiden/PLAN.md`).
-Week 5 (basic statistics; the TA swapped weeks 5 and 6) is built and in review (decision 9). Week 6 (data integration) comes next: see section 8.
+Status as of 2026-12-23: **Weeks 1–5 are built and published** (week 5 plan in `weeks/05-basic-stats/PLAN.md`).
+The TA swapped the schedule's weeks 5 and 6 (decision 9): week 5 is basic statistics (done), and week 6, data integration, is next: see section 8.
 The progress list is at the end.
 Background, and the step-by-step pattern for building a week, are in `CLAUDE.md`.
 
@@ -223,4 +223,6 @@ Hooks for later weeks, from week 5:
 - [ ] Weeks 2 and 3 decks: some text boxes have a saved height of 0 (week 2 slides 8–9; week 3 slides 3, 6, 7, 10); check them in Google Slides
 - [x] Week 5 (basic statistics; weeks 5 and 6 swapped): lecture digested, angle agreed, `PLAN.md` approved (2026-12-23)
 - [x] Week 5: data, explore page, worksheet, solutions, deck and presenter guide built (2026-12-23); week 3/4 pages now point to integration as week 6
-- [ ] Week 5: TA review, push, publish
+- [x] Week 5: TA review, pushed (PR #9), published (2026-12-23); worksheet verified against the live GitHub URLs; live pages checked on christianporras.com
+- [ ] Week 5: check the deck by eye in Google Slides and test the QR code (christianporras.com URL) on a phone
+- [ ] Week 6 (data integration): lecture zip from the TA, then `/build-week 6`
